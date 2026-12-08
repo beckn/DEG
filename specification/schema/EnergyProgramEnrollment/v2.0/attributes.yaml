@@ -31,8 +31,8 @@ components:
             \ (OtpAuthResponse or OAuth2AuthResponse)\n  - Returns verification status, extracted identity,\
             \ and session tokens\n"
           oneOf:
-          - $ref: '#/$defs/UserAuthRequest'
-          - $ref: '#/$defs/UserAuthResponse'
+          - $ref: '#/components/schemas/UserAuthRequest'
+          - $ref: '#/components/schemas/UserAuthResponse'
           x-jsonld:
             '@id': userAuth
         meters:
@@ -44,7 +44,7 @@ components:
 
             '
           items:
-            $ref: '#/$defs/MeterEnrollment'
+            $ref: '#/components/schemas/MeterEnrollment'
           x-jsonld:
             '@id': meters
             '@container': '@set'
@@ -56,7 +56,7 @@ components:
 
             '
           items:
-            $ref: '#/$defs/VerifiableCredential'
+            $ref: '#/components/schemas/VerifiableCredential'
           x-jsonld:
             '@id': credentials
         existingEnrollments:
@@ -66,7 +66,7 @@ components:
 
             '
           items:
-            $ref: '#/$defs/VerifiableCredential'
+            $ref: '#/components/schemas/VerifiableCredential'
           x-jsonld:
             '@id': existingEnrollments
         credentialVerification:
@@ -94,7 +94,7 @@ components:
               type: array
               description: Array of credentials that were successfully verified.
               items:
-                $ref: '#/$defs/VerifiedCredential'
+                $ref: '#/components/schemas/VerifiedCredential'
               x-jsonld:
                 '@id': verifiedCredentials
         conflictCheck:
@@ -123,7 +123,7 @@ components:
 
                 '
               items:
-                $ref: '#/$defs/ConflictingEnrollment'
+                $ref: '#/components/schemas/ConflictingEnrollment'
               x-jsonld:
                 '@id': conflictingEnrollments
             checkedAt:
@@ -507,7 +507,7 @@ components:
           x-jsonld:
             '@id': credential
           allOf:
-          - $ref: '#/$defs/VerifiableCredential'
+          - $ref: '#/components/schemas/VerifiableCredential'
         loggedAt:
           type: string
           format: date-time
@@ -528,555 +528,554 @@ components:
           x-jsonld:
             '@id': logReference
       x-owl-equivalentClass: deg:EnergyEnrollment
-      $defs:
-        VerifiableCredential:
-          type: object
-          additionalProperties: false
-          description: 'Represents a W3C Verifiable Credential (https://www.w3.org/TR/vc-data-model-2.0/)
-            used in enrollment flow. This is a wrapper/reference object that contains the credential data
-            (as JWT or JSON-LD), metadata, and URLs. The actual credential follows W3C VC Data Model v2.0
-            structure. Can be a meter ownership credential, program eligibility credential, DER certification
-            credential, or program enrollment credential.
+    VerifiableCredential:
+      type: object
+      additionalProperties: false
+      description: 'Represents a W3C Verifiable Credential (https://www.w3.org/TR/vc-data-model-2.0/)
+        used in enrollment flow. This is a wrapper/reference object that contains the credential data
+        (as JWT or JSON-LD), metadata, and URLs. The actual credential follows W3C VC Data Model v2.0
+        structure. Can be a meter ownership credential, program eligibility credential, DER certification
+        credential, or program enrollment credential.
+
+        '
+      x-jsonld:
+        '@type': vc:VerifiableCredential
+      properties:
+        credentialId:
+          type: string
+          description: 'Unique identifier for the credential. Used to reference credentials in verification
+            and conflict checking.
 
             '
+          example: vc-meter-ownership-001
           x-jsonld:
-            '@type': vc:VerifiableCredential
-          properties:
-            credentialId:
-              type: string
-              description: 'Unique identifier for the credential. Used to reference credentials in verification
-                and conflict checking.
-
-                '
-              example: vc-meter-ownership-001
-              x-jsonld:
-                '@id': credentialId
-            type:
-              type: string
-              enum:
-              - MeterOwnershipCredential
-              - ProgramEligibilityCredential
-              - DERCertificationCredential
-              - ProgramEnrollmentCredential
-              description: 'Credential type as per W3C VC Data Model v2.0. The credential must include
-                ''VerifiableCredential'' in its type array plus one of these specific types. MeterOwnershipCredential
-                proves meter ownership, ProgramEligibilityCredential proves eligibility, DERCertificationCredential
-                proves DER certification, ProgramEnrollmentCredential represents an enrollment.
-
-                '
-              example: MeterOwnershipCredential
-              x-jsonld:
-                '@id': vc:type
-            format:
-              type: string
-              enum:
-              - VC-JWT
-              - VC-JSON-LD
-              description: 'Credential format as per W3C VC Data Model v2.0. VC-JWT for JWT-encoded credentials,
-                VC-JSON-LD for JSON-LD encoded credentials. The credentialData field contains the encoded
-                credential that must conform to W3C VC structure when decoded.
-
-                '
-              example: VC-JWT
-              x-jsonld:
-                '@id': format
-            credentialData:
-              type: string
-              description: 'The credential data itself, typically a JWT or JSON-LD string containing the
-                W3C Verifiable Credential (https://www.w3.org/TR/vc-data-model-2.0/). Contains the full
-                credential including signature/proof. When decoded, must conform to W3C VC Data Model
-                v2.0 structure with @context, type, credentialSubject, issuer, etc.
-
-                '
-              example: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
-              x-jsonld:
-                '@id': credentialData
-            credentialUrl:
-              type: string
-              format: uri
-              description: 'URL where the credential can be accessed or retrieved. Used for enrollment
-                credentials returned in on_confirm response. Optional for credentials in init request.
-
-                '
-              example: https://vpp-program-owner.example.com/credentials/vc:enrollment:consumer-001
-              x-jsonld:
-                '@id': credentialUrl
-            verificationUrl:
-              type: string
-              format: uri
-              description: 'URL for verifying the credential. Used for third-party verification of enrollment
-                credentials. Optional for credentials in init request.
-
-                '
-              example: https://vpp-program-owner.example.com/verify/vc:enrollment:consumer-001
-              x-jsonld:
-                '@id': verificationUrl
-            issuedAt:
-              type: string
-              format: date-time
-              description: 'Timestamp when the credential was issued (ISO 8601 UTC). Maps to W3C VC issuanceDate
-                property. Used for enrollment credentials in on_confirm response.
-
-                '
-              example: '2024-10-15T10:35:05Z'
-              x-jsonld:
-                '@id': vc:issuanceDate
-            expiresAt:
-              type: string
-              format: date-time
-              description: 'Timestamp when the credential expires (ISO 8601 UTC). Maps to W3C VC expirationDate
-                property. May be null for non-expiring credentials.
-
-                '
-              example: '2025-10-15T10:35:05Z'
-              x-jsonld:
-                '@id': vc:expirationDate
-            derId:
-              type: string
-              description: 'DER identifier associated with a DER certification credential. Links the credential
-                to a specific DER. Only present for DERCertificationCredential type.
-
-                '
-              example: der-solar-001
-              x-jsonld:
-                '@id': derId
-        VerifiedCredential:
-          type: object
-          additionalProperties: false
-          description: 'Details of a credential that has been verified by the BPP. Returned in credentialVerification.verifiedCredentials
-            array.
+            '@id': credentialId
+        type:
+          type: string
+          enum:
+          - MeterOwnershipCredential
+          - ProgramEligibilityCredential
+          - DERCertificationCredential
+          - ProgramEnrollmentCredential
+          description: 'Credential type as per W3C VC Data Model v2.0. The credential must include
+            ''VerifiableCredential'' in its type array plus one of these specific types. MeterOwnershipCredential
+            proves meter ownership, ProgramEligibilityCredential proves eligibility, DERCertificationCredential
+            proves DER certification, ProgramEnrollmentCredential represents an enrollment.
 
             '
+          example: MeterOwnershipCredential
           x-jsonld:
-            '@type': VerifiedCredential
-          properties:
-            credentialId:
-              type: string
-              description: 'Identifier of the credential that was verified. Matches the credentialId from
-                the init request.
-
-                '
-              example: vc-meter-ownership-001
-              x-jsonld:
-                '@id': credentialId
-            status:
-              type: string
-              enum:
-              - VERIFIED
-              - FAILED
-              description: 'Verification status for this specific credential. VERIFIED if credential is
-                valid, FAILED if invalid or expired.
-
-                '
-              example: VERIFIED
-              x-jsonld:
-                '@id': status
-            verifiedAt:
-              type: string
-              format: date-time
-              description: 'Timestamp when the credential was verified by BPP (ISO 8601 UTC).
-
-                '
-              example: '2024-10-15T10:30:05Z'
-              x-jsonld:
-                '@id': verifiedAt
-        ConflictingEnrollment:
-          type: object
-          additionalProperties: false
-          description: 'Details of a conflicting enrollment that prevents the requested enrollment from
-            proceeding. Returned in conflictCheck.conflictingEnrollments array.
+            '@id': vc:type
+        format:
+          type: string
+          enum:
+          - VC-JWT
+          - VC-JSON-LD
+          description: 'Credential format as per W3C VC Data Model v2.0. VC-JWT for JWT-encoded credentials,
+            VC-JSON-LD for JSON-LD encoded credentials. The credentialData field contains the encoded
+            credential that must conform to W3C VC structure when decoded.
 
             '
+          example: VC-JWT
           x-jsonld:
-            '@type': ConflictingEnrollment
-          properties:
-            enrollmentId:
-              type: string
-              description: 'Identifier of the conflicting enrollment. Used to reference the existing enrollment
-                causing the conflict.
-
-                '
-              example: enrollment-existing-001
-              x-jsonld:
-                '@id': enrollmentId
-            programId:
-              type: string
-              description: 'Program identifier of the conflicting enrollment. Identifies which program
-                the meter/DER is already enrolled in.
-
-                '
-              example: program-flex-other-001
-              x-jsonld:
-                '@id': programId
-            conflictReason:
-              type: string
-              description: 'Human-readable description of why the conflict exists. Explains the nature
-                of the conflict (e.g., meter already enrolled, overlapping dates, etc.).
-
-                '
-              example: Meter umid-001 is already enrolled in program-flex-other-001 from 2024-09-01 to
-                2025-09-01
-              x-jsonld:
-                '@id': conflictReason
-            conflictType:
-              type: string
-              enum:
-              - METER_ALREADY_ENROLLED
-              - DER_ALREADY_ENROLLED
-              - PROGRAM_CONFLICT
-              - DATE_OVERLAP
-              description: 'Type of conflict. METER_ALREADY_ENROLLED if meter is enrolled, DER_ALREADY_ENROLLED
-                if DER is enrolled, PROGRAM_CONFLICT if program doesn''t allow multiple enrollments, DATE_OVERLAP
-                if dates overlap.
-
-                '
-              example: METER_ALREADY_ENROLLED
-              x-jsonld:
-                '@id': conflictType
-        UserAuthRequest:
-          description: 'User authentication request - sent by BAP to BPP in init/confirm requests. Supports
-            OTP-based or OAuth2/OIDC token-based authentication.
+            '@id': format
+        credentialData:
+          type: string
+          description: 'The credential data itself, typically a JWT or JSON-LD string containing the
+            W3C Verifiable Credential (https://www.w3.org/TR/vc-data-model-2.0/). Contains the full
+            credential including signature/proof. When decoded, must conform to W3C VC Data Model
+            v2.0 structure with @context, type, credentialSubject, issuer, etc.
 
             '
-          oneOf:
-          - $ref: '#/$defs/OtpAuthRequest'
-          - $ref: '#/$defs/OAuth2AuthRequest'
-          discriminator:
-            propertyName: authMethod
-            mapping:
-              OTP: '#/$defs/OtpAuthRequest'
-              OAUTH2: '#/$defs/OAuth2AuthRequest'
-              OIDC: '#/$defs/OAuth2AuthRequest'
-        UserAuthResponse:
-          description: 'User authentication response - returned by BPP to BAP in on_init/on_confirm responses.
-            Contains verification results and extracted user identity.
-
-            '
-          oneOf:
-          - $ref: '#/$defs/OtpAuthResponse'
-          - $ref: '#/$defs/OAuth2AuthResponse'
-          discriminator:
-            propertyName: authMethod
-            mapping:
-              OTP: '#/$defs/OtpAuthResponse'
-              OAUTH2: '#/$defs/OAuth2AuthResponse'
-              OIDC: '#/$defs/OAuth2AuthResponse'
-        OtpAuthRequest:
-          type: object
-          additionalProperties: false
-          required:
-          - authMethod
-          - mobile
-          description: 'OTP authentication request from BAP. - Init request: Send mobile number to initiate
-            OTP - Confirm request: Send mobile + nguid + otp for verification
-
-            '
+          example: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
           x-jsonld:
-            '@type': OtpAuthRequest
-          properties:
-            authMethod:
-              type: string
-              enum:
-              - OTP
-              description: Authentication method. Must be "OTP".
-              example: OTP
-              x-jsonld:
-                '@id': authMethod
-            mobile:
-              type: string
-              description: Mobile phone number in E.164 format. Required.
-              example: '+919999999999'
-              x-jsonld:
-                '@id': mobile
-            otp:
-              type: string
-              description: 'One-time password entered by user. Required in confirm request (after user
-                receives OTP via SMS).
-
-                '
-              example: '123456'
-              x-jsonld:
-                '@id': otp
-            nguid:
-              type: string
-              description: 'Session token received from on_init response. Required in confirm request
-                along with otp.
-
-                '
-              example: LQUejkRbBL9nJGQiqbComfQ242AHnbG3hnwWdHJut59jqmdJygnVHoiyDcnAUrKm
-              x-jsonld:
-                '@id': nguid
-            utilityCustomerId:
-              type: string
-              description: 'Customer account identifier assigned by the utility/DISCOM. Optional - BAP
-                may include if known from prior interactions.
-
-                '
-              example: CUST-123456
-              x-jsonld:
-                '@id': utilityCustomerId
-            userType:
-              type: string
-              description: 'Type of user. CONSUMER for consumer, PRODUCER for producer, PROSUMER for prosumer.
-
-                '
-              example: CONSUMER
-              x-jsonld:
-                '@id': userType
-        OtpAuthResponse:
-          type: object
-          additionalProperties: false
-          required:
-          - authMethod
-          description: 'OTP authentication response from BPP. - On_init response: Returns nguid and message
-            ("OTP sent") - On_confirm response: Returns verification result
+            '@id': credentialData
+        credentialUrl:
+          type: string
+          format: uri
+          description: 'URL where the credential can be accessed or retrieved. Used for enrollment
+            credentials returned in on_confirm response. Optional for credentials in init request.
 
             '
+          example: https://vpp-program-owner.example.com/credentials/vc:enrollment:consumer-001
           x-jsonld:
-            '@type': OtpAuthResponse
-          properties:
-            authMethod:
-              type: string
-              enum:
-              - OTP
-              description: Authentication method. Always "OTP".
-              example: OTP
-              x-jsonld:
-                '@id': authMethod
-            nguid:
-              type: string
-              description: 'Session token generated by BPP. Returned in on_init response. BAP must include
-                this in confirm request.
-
-                '
-              example: LQUejkRbBL9nJGQiqbComfQ242AHnbG3hnwWdHJut59jqmdJygnVHoiyDcnAUrKm
-              x-jsonld:
-                '@id': nguid
-            message:
-              type: string
-              description: 'Human-readable status message. e.g., "OTP sent to +91XXXXXX9999" or "Verification
-                successful".
-
-                '
-              example: OTP sent to +91XXXXXX9999. Valid for 5 minutes.
-              x-jsonld:
-                '@id': message
-            expiresAt:
-              type: string
-              format: date-time
-              description: When OTP/nguid expires (ISO 8601 UTC).
-              example: '2024-10-15T10:35:00Z'
-              x-jsonld:
-                '@id': expiresAt
-            verified:
-              type: boolean
-              description: Whether OTP verification succeeded. Present in on_confirm.
-              example: true
-              x-jsonld:
-                '@id': verified
-            verifiedAt:
-              type: string
-              format: date-time
-              description: When OTP was verified (ISO 8601 UTC).
-              example: '2024-10-15T10:35:05Z'
-              x-jsonld:
-                '@id': verifiedAt
-            utilityId:
-              type: string
-              description: 'Utility/DISCOM identifier returned by IdP after authentication. Identifies
-                which utility the authenticated user''s account belongs to.
-
-                '
-              example: utility-example-001
-              x-jsonld:
-                '@id': utilityId
-            utilityCustomerId:
-              type: string
-              description: 'Customer account identifier assigned by the utility/DISCOM. Returned by IdP
-                to link the authenticated user to their utility billing account.
-
-                '
-              example: CUST-123456
-              x-jsonld:
-                '@id': utilityCustomerId
-        OAuth2AuthRequest:
-          type: object
-          additionalProperties: false
-          required:
-          - authMethod
-          - accessToken
-          description: 'OAuth2/OIDC authentication request from BAP. Contains JWT tokens for BPP to validate.
-            BPP extracts claims from token.
+            '@id': credentialUrl
+        verificationUrl:
+          type: string
+          format: uri
+          description: 'URL for verifying the credential. Used for third-party verification of enrollment
+            credentials. Optional for credentials in init request.
 
             '
+          example: https://vpp-program-owner.example.com/verify/vc:enrollment:consumer-001
           x-jsonld:
-            '@type': OAuth2AuthRequest
-          properties:
-            authMethod:
-              type: string
-              enum:
-              - OAUTH2
-              - OIDC
-              description: 'Authentication method. "OAUTH2" for access token only, "OIDC" for access +
-                ID token.
-
-                '
-              example: OIDC
-              x-jsonld:
-                '@id': authMethod
-            accessToken:
-              type: string
-              description: OAuth2 access token (bearer token). Required.
-              example: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
-              x-jsonld:
-                '@id': accessToken
-            idToken:
-              type: string
-              description: 'OIDC ID token (JWT with user claims). Required when authMethod is "OIDC".
-
-                '
-              example: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
-              x-jsonld:
-                '@id': idToken
-            refreshToken:
-              type: string
-              description: 'OAuth2 refresh token. Optional - for long-running flows where token might
-                expire mid-transaction.
-
-                '
-              example: dGhpcyBpcyBhIHJlZnJlc2ggdG9rZW4...
-              x-jsonld:
-                '@id': refreshToken
-        OAuth2AuthResponse:
-          type: object
-          additionalProperties: false
-          required:
-          - authMethod
-          description: 'OAuth2/OIDC authentication response from BPP. Contains verification results and
-            extracted user identity from token.
+            '@id': verificationUrl
+        issuedAt:
+          type: string
+          format: date-time
+          description: 'Timestamp when the credential was issued (ISO 8601 UTC). Maps to W3C VC issuanceDate
+            property. Used for enrollment credentials in on_confirm response.
 
             '
+          example: '2024-10-15T10:35:05Z'
           x-jsonld:
-            '@type': OAuth2AuthResponse
-          properties:
-            authMethod:
-              type: string
-              enum:
-              - OAUTH2
-              - OIDC
-              description: Authentication method that was used.
-              example: OIDC
-              x-jsonld:
-                '@id': authMethod
-            verified:
-              type: boolean
-              description: Whether token verification succeeded.
-              example: true
-              x-jsonld:
-                '@id': verified
-            verifiedAt:
-              type: string
-              format: date-time
-              description: When token was verified (ISO 8601 UTC).
-              example: '2024-10-15T10:35:05Z'
-              x-jsonld:
-                '@id': verifiedAt
-            subject:
-              type: string
-              description: 'User identifier extracted from token "sub" claim.
-
-                '
-              example: user-12345
-              x-jsonld:
-                '@id': subject
-            issuer:
-              type: string
-              format: uri
-              description: 'OIDC issuer URL extracted from token "iss" claim.
-
-                '
-              example: https://accounts.google.com
-              x-jsonld:
-                '@id': issuer
-            scope:
-              type: string
-              description: 'Scopes granted to the token (extracted from token or introspection).
-
-                '
-              example: openid profile email meter:read
-              x-jsonld:
-                '@id': scope
-            expiresAt:
-              type: string
-              format: date-time
-              description: When the access token expires (from "exp" claim).
-              example: '2024-10-15T11:35:00Z'
-              x-jsonld:
-                '@id': expiresAt
-            message:
-              type: string
-              description: Human-readable verification status message.
-              example: Token verified successfully
-              x-jsonld:
-                '@id': message
-        MeterEnrollment:
-          type: object
-          additionalProperties: false
-          required:
-          - meterId
-          description: 'Meter details for enrollment in an energy program. Contains meter identifier (UMID)
-            and optional utility information. Used in the meters array within orderAttributes during confirm
-            request. At least one meter must be specified for enrollment to be confirmed.
+            '@id': vc:issuanceDate
+        expiresAt:
+          type: string
+          format: date-time
+          description: 'Timestamp when the credential expires (ISO 8601 UTC). Maps to W3C VC expirationDate
+            property. May be null for non-expiring credentials.
 
             '
+          example: '2025-10-15T10:35:05Z'
           x-jsonld:
-            '@type': MeterEnrollment
-          properties:
-            meterId:
-              type: string
-              description: 'Unique Meter Identifier (UMID) for the meter to be enrolled. This is the primary
-                identifier used by the utility/DISCOM.
+            '@id': vc:expirationDate
+        derId:
+          type: string
+          description: 'DER identifier associated with a DER certification credential. Links the credential
+            to a specific DER. Only present for DERCertificationCredential type.
 
-                '
-              example: umid-001
-              x-jsonld:
-                '@id': meterId
-            meterNumber:
-              type: string
-              description: 'Physical meter number as displayed on the meter device. May differ from meterId
-                which is the utility''s internal identifier.
+            '
+          example: der-solar-001
+          x-jsonld:
+            '@id': derId
+    VerifiedCredential:
+      type: object
+      additionalProperties: false
+      description: 'Details of a credential that has been verified by the BPP. Returned in credentialVerification.verifiedCredentials
+        array.
 
-                '
-              example: MTR-123456
-              x-jsonld:
-                '@id': meterNumber
-            utilityId:
-              type: string
-              description: 'Identifier of the utility/DISCOM that owns or manages the meter.
+        '
+      x-jsonld:
+        '@type': VerifiedCredential
+      properties:
+        credentialId:
+          type: string
+          description: 'Identifier of the credential that was verified. Matches the credentialId from
+            the init request.
 
-                '
-              example: utility-tpddl-001
-              x-jsonld:
-                '@id': utilityId
-            connectionType:
-              type: string
-              enum:
-              - residential
-              - commercial
-              - industrial
-              - agricultural
-              description: 'Type of electricity connection for this meter.
+            '
+          example: vc-meter-ownership-001
+          x-jsonld:
+            '@id': credentialId
+        status:
+          type: string
+          enum:
+          - VERIFIED
+          - FAILED
+          description: 'Verification status for this specific credential. VERIFIED if credential is
+            valid, FAILED if invalid or expired.
 
-                '
-              example: residential
-              x-jsonld:
-                '@id': connectionType
-            sanctionedLoad:
-              type: number
-              minimum: 0
-              description: 'Sanctioned load capacity in kilowatts (kW) for this meter connection.
+            '
+          example: VERIFIED
+          x-jsonld:
+            '@id': status
+        verifiedAt:
+          type: string
+          format: date-time
+          description: 'Timestamp when the credential was verified by BPP (ISO 8601 UTC).
 
-                '
-              example: 5.0
-              x-jsonld:
-                '@id': sanctionedLoad
+            '
+          example: '2024-10-15T10:30:05Z'
+          x-jsonld:
+            '@id': verifiedAt
+    ConflictingEnrollment:
+      type: object
+      additionalProperties: false
+      description: 'Details of a conflicting enrollment that prevents the requested enrollment from
+        proceeding. Returned in conflictCheck.conflictingEnrollments array.
+
+        '
+      x-jsonld:
+        '@type': ConflictingEnrollment
+      properties:
+        enrollmentId:
+          type: string
+          description: 'Identifier of the conflicting enrollment. Used to reference the existing enrollment
+            causing the conflict.
+
+            '
+          example: enrollment-existing-001
+          x-jsonld:
+            '@id': enrollmentId
+        programId:
+          type: string
+          description: 'Program identifier of the conflicting enrollment. Identifies which program
+            the meter/DER is already enrolled in.
+
+            '
+          example: program-flex-other-001
+          x-jsonld:
+            '@id': programId
+        conflictReason:
+          type: string
+          description: 'Human-readable description of why the conflict exists. Explains the nature
+            of the conflict (e.g., meter already enrolled, overlapping dates, etc.).
+
+            '
+          example: Meter umid-001 is already enrolled in program-flex-other-001 from 2024-09-01 to
+            2025-09-01
+          x-jsonld:
+            '@id': conflictReason
+        conflictType:
+          type: string
+          enum:
+          - METER_ALREADY_ENROLLED
+          - DER_ALREADY_ENROLLED
+          - PROGRAM_CONFLICT
+          - DATE_OVERLAP
+          description: 'Type of conflict. METER_ALREADY_ENROLLED if meter is enrolled, DER_ALREADY_ENROLLED
+            if DER is enrolled, PROGRAM_CONFLICT if program doesn''t allow multiple enrollments, DATE_OVERLAP
+            if dates overlap.
+
+            '
+          example: METER_ALREADY_ENROLLED
+          x-jsonld:
+            '@id': conflictType
+    UserAuthRequest:
+      description: 'User authentication request - sent by BAP to BPP in init/confirm requests. Supports
+        OTP-based or OAuth2/OIDC token-based authentication.
+
+        '
+      oneOf:
+      - $ref: '#/components/schemas/OtpAuthRequest'
+      - $ref: '#/components/schemas/OAuth2AuthRequest'
+      discriminator:
+        propertyName: authMethod
+        mapping:
+          OTP: '#/components/schemas/OtpAuthRequest'
+          OAUTH2: '#/components/schemas/OAuth2AuthRequest'
+          OIDC: '#/components/schemas/OAuth2AuthRequest'
+    UserAuthResponse:
+      description: 'User authentication response - returned by BPP to BAP in on_init/on_confirm responses.
+        Contains verification results and extracted user identity.
+
+        '
+      oneOf:
+      - $ref: '#/components/schemas/OtpAuthResponse'
+      - $ref: '#/components/schemas/OAuth2AuthResponse'
+      discriminator:
+        propertyName: authMethod
+        mapping:
+          OTP: '#/components/schemas/OtpAuthResponse'
+          OAUTH2: '#/components/schemas/OAuth2AuthResponse'
+          OIDC: '#/components/schemas/OAuth2AuthResponse'
+    OtpAuthRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - authMethod
+      - mobile
+      description: 'OTP authentication request from BAP. - Init request: Send mobile number to initiate
+        OTP - Confirm request: Send mobile + nguid + otp for verification
+
+        '
+      x-jsonld:
+        '@type': OtpAuthRequest
+      properties:
+        authMethod:
+          type: string
+          enum:
+          - OTP
+          description: Authentication method. Must be "OTP".
+          example: OTP
+          x-jsonld:
+            '@id': authMethod
+        mobile:
+          type: string
+          description: Mobile phone number in E.164 format. Required.
+          example: '+919999999999'
+          x-jsonld:
+            '@id': mobile
+        otp:
+          type: string
+          description: 'One-time password entered by user. Required in confirm request (after user
+            receives OTP via SMS).
+
+            '
+          example: '123456'
+          x-jsonld:
+            '@id': otp
+        nguid:
+          type: string
+          description: 'Session token received from on_init response. Required in confirm request
+            along with otp.
+
+            '
+          example: LQUejkRbBL9nJGQiqbComfQ242AHnbG3hnwWdHJut59jqmdJygnVHoiyDcnAUrKm
+          x-jsonld:
+            '@id': nguid
+        utilityCustomerId:
+          type: string
+          description: 'Customer account identifier assigned by the utility/DISCOM. Optional - BAP
+            may include if known from prior interactions.
+
+            '
+          example: CUST-123456
+          x-jsonld:
+            '@id': utilityCustomerId
+        userType:
+          type: string
+          description: 'Type of user. CONSUMER for consumer, PRODUCER for producer, PROSUMER for prosumer.
+
+            '
+          example: CONSUMER
+          x-jsonld:
+            '@id': userType
+    OtpAuthResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - authMethod
+      description: 'OTP authentication response from BPP. - On_init response: Returns nguid and message
+        ("OTP sent") - On_confirm response: Returns verification result
+
+        '
+      x-jsonld:
+        '@type': OtpAuthResponse
+      properties:
+        authMethod:
+          type: string
+          enum:
+          - OTP
+          description: Authentication method. Always "OTP".
+          example: OTP
+          x-jsonld:
+            '@id': authMethod
+        nguid:
+          type: string
+          description: 'Session token generated by BPP. Returned in on_init response. BAP must include
+            this in confirm request.
+
+            '
+          example: LQUejkRbBL9nJGQiqbComfQ242AHnbG3hnwWdHJut59jqmdJygnVHoiyDcnAUrKm
+          x-jsonld:
+            '@id': nguid
+        message:
+          type: string
+          description: 'Human-readable status message. e.g., "OTP sent to +91XXXXXX9999" or "Verification
+            successful".
+
+            '
+          example: OTP sent to +91XXXXXX9999. Valid for 5 minutes.
+          x-jsonld:
+            '@id': message
+        expiresAt:
+          type: string
+          format: date-time
+          description: When OTP/nguid expires (ISO 8601 UTC).
+          example: '2024-10-15T10:35:00Z'
+          x-jsonld:
+            '@id': expiresAt
+        verified:
+          type: boolean
+          description: Whether OTP verification succeeded. Present in on_confirm.
+          example: true
+          x-jsonld:
+            '@id': verified
+        verifiedAt:
+          type: string
+          format: date-time
+          description: When OTP was verified (ISO 8601 UTC).
+          example: '2024-10-15T10:35:05Z'
+          x-jsonld:
+            '@id': verifiedAt
+        utilityId:
+          type: string
+          description: 'Utility/DISCOM identifier returned by IdP after authentication. Identifies
+            which utility the authenticated user''s account belongs to.
+
+            '
+          example: utility-example-001
+          x-jsonld:
+            '@id': utilityId
+        utilityCustomerId:
+          type: string
+          description: 'Customer account identifier assigned by the utility/DISCOM. Returned by IdP
+            to link the authenticated user to their utility billing account.
+
+            '
+          example: CUST-123456
+          x-jsonld:
+            '@id': utilityCustomerId
+    OAuth2AuthRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - authMethod
+      - accessToken
+      description: 'OAuth2/OIDC authentication request from BAP. Contains JWT tokens for BPP to validate.
+        BPP extracts claims from token.
+
+        '
+      x-jsonld:
+        '@type': OAuth2AuthRequest
+      properties:
+        authMethod:
+          type: string
+          enum:
+          - OAUTH2
+          - OIDC
+          description: 'Authentication method. "OAUTH2" for access token only, "OIDC" for access +
+            ID token.
+
+            '
+          example: OIDC
+          x-jsonld:
+            '@id': authMethod
+        accessToken:
+          type: string
+          description: OAuth2 access token (bearer token). Required.
+          example: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
+          x-jsonld:
+            '@id': accessToken
+        idToken:
+          type: string
+          description: 'OIDC ID token (JWT with user claims). Required when authMethod is "OIDC".
+
+            '
+          example: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
+          x-jsonld:
+            '@id': idToken
+        refreshToken:
+          type: string
+          description: 'OAuth2 refresh token. Optional - for long-running flows where token might
+            expire mid-transaction.
+
+            '
+          example: dGhpcyBpcyBhIHJlZnJlc2ggdG9rZW4...
+          x-jsonld:
+            '@id': refreshToken
+    OAuth2AuthResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - authMethod
+      description: 'OAuth2/OIDC authentication response from BPP. Contains verification results and
+        extracted user identity from token.
+
+        '
+      x-jsonld:
+        '@type': OAuth2AuthResponse
+      properties:
+        authMethod:
+          type: string
+          enum:
+          - OAUTH2
+          - OIDC
+          description: Authentication method that was used.
+          example: OIDC
+          x-jsonld:
+            '@id': authMethod
+        verified:
+          type: boolean
+          description: Whether token verification succeeded.
+          example: true
+          x-jsonld:
+            '@id': verified
+        verifiedAt:
+          type: string
+          format: date-time
+          description: When token was verified (ISO 8601 UTC).
+          example: '2024-10-15T10:35:05Z'
+          x-jsonld:
+            '@id': verifiedAt
+        subject:
+          type: string
+          description: 'User identifier extracted from token "sub" claim.
+
+            '
+          example: user-12345
+          x-jsonld:
+            '@id': subject
+        issuer:
+          type: string
+          format: uri
+          description: 'OIDC issuer URL extracted from token "iss" claim.
+
+            '
+          example: https://accounts.google.com
+          x-jsonld:
+            '@id': issuer
+        scope:
+          type: string
+          description: 'Scopes granted to the token (extracted from token or introspection).
+
+            '
+          example: openid profile email meter:read
+          x-jsonld:
+            '@id': scope
+        expiresAt:
+          type: string
+          format: date-time
+          description: When the access token expires (from "exp" claim).
+          example: '2024-10-15T11:35:00Z'
+          x-jsonld:
+            '@id': expiresAt
+        message:
+          type: string
+          description: Human-readable verification status message.
+          example: Token verified successfully
+          x-jsonld:
+            '@id': message
+    MeterEnrollment:
+      type: object
+      additionalProperties: false
+      required:
+      - meterId
+      description: 'Meter details for enrollment in an energy program. Contains meter identifier (UMID)
+        and optional utility information. Used in the meters array within orderAttributes during confirm
+        request. At least one meter must be specified for enrollment to be confirmed.
+
+        '
+      x-jsonld:
+        '@type': MeterEnrollment
+      properties:
+        meterId:
+          type: string
+          description: 'Unique Meter Identifier (UMID) for the meter to be enrolled. This is the primary
+            identifier used by the utility/DISCOM.
+
+            '
+          example: umid-001
+          x-jsonld:
+            '@id': meterId
+        meterNumber:
+          type: string
+          description: 'Physical meter number as displayed on the meter device. May differ from meterId
+            which is the utility''s internal identifier.
+
+            '
+          example: MTR-123456
+          x-jsonld:
+            '@id': meterNumber
+        utilityId:
+          type: string
+          description: 'Identifier of the utility/DISCOM that owns or manages the meter.
+
+            '
+          example: utility-tpddl-001
+          x-jsonld:
+            '@id': utilityId
+        connectionType:
+          type: string
+          enum:
+          - residential
+          - commercial
+          - industrial
+          - agricultural
+          description: 'Type of electricity connection for this meter.
+
+            '
+          example: residential
+          x-jsonld:
+            '@id': connectionType
+        sanctionedLoad:
+          type: number
+          minimum: 0
+          description: 'Sanctioned load capacity in kilowatts (kW) for this meter connection.
+
+            '
+          example: 5.0
+          x-jsonld:
+            '@id': sanctionedLoad

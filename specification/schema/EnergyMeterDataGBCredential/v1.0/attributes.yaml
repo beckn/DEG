@@ -60,7 +60,7 @@ components:
               x-jsonld:
                 "@id": deg:customerProfile
             meterDataGB:
-              $ref: "../../EnergyMeterDataGBCredential/v1.0/attributes.yaml#/components/schemas/EnergyMeterDataGBCredential"
+              $ref: "../../EnergyMeterDataGB/v1.0/attributes.yaml#/components/schemas/EnergyMeterDataGB"
               description: ESPI/Green Button meter reading data for the meter.
               x-jsonld:
                 "@id": deg:meterDataGB
