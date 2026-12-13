@@ -238,10 +238,23 @@ func cacheForTest(t *testing.T) *PolicyCache {
 	return NewPolicyCache(&Config{
 		MaxCacheEntries:    10,
 		CacheTTL:           MinCacheTTL,
+		RevalidateInterval: DefaultRevalidateInterval,
 		PolicyFetchTimeout: 2 * time.Second,
 		MaxPolicySize:      1 << 20,
 		FetchRetries:       0,
 	})
+}
+
+// forceRevalidate makes the next GetOrCompile re-check the source for url.
+func forceRevalidate(t *testing.T, cache *PolicyCache, url string) {
+	t.Helper()
+	cache.mu.Lock()
+	defer cache.mu.Unlock()
+	entry, ok := cache.entries[url]
+	if !ok {
+		t.Fatalf("no cache entry for %s", url)
+	}
+	entry.revalidateAt = time.Now().Add(-time.Second)
 }
 
 func TestCache_SecondCallServedFromCache(t *testing.T) {
