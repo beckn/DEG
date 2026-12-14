@@ -24,7 +24,6 @@ type cacheEntry struct {
 	pq           rego.PreparedEvalQuery
 	query        string
 	digest       string // sha256 of the resolved rego source
-	dediKey      string // DeDi record details identity; empty for bare rego
 	etag         string
 	lastModified string
 	fetchedAt    time.Time // last successful full resolution
@@ -145,9 +144,6 @@ func (c *PolicyCache) revalidate(ctx context.Context, url, query string) (rego.P
 		// Same content: refresh freshness without recompiling.
 		entry.etag = firstNonEmpty(resolved.etag, entry.etag)
 		entry.lastModified = firstNonEmpty(resolved.lastModified, entry.lastModified)
-		if !resolved.notModified {
-			entry.dediKey = resolved.dediKey
-		}
 		entry.fetchedAt = now
 		entry.revalidateAt = now.Add(c.nextRevalidate(resolved.maxAge))
 		return entry.pq, nil
@@ -167,7 +163,6 @@ func (c *PolicyCache) revalidate(ctx context.Context, url, query string) (rego.P
 		pq:           pq,
 		query:        query,
 		digest:       resolved.digest,
-		dediKey:      resolved.dediKey,
 		etag:         resolved.etag,
 		lastModified: resolved.lastModified,
 		fetchedAt:    now,
@@ -213,7 +208,6 @@ func (c *PolicyCache) resolveAndCompileLocked(ctx context.Context, url, query st
 		pq:           pq,
 		query:        query,
 		digest:       resolved.digest,
-		dediKey:      resolved.dediKey,
 		etag:         resolved.etag,
 		lastModified: resolved.lastModified,
 		fetchedAt:    now,

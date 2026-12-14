@@ -131,6 +131,14 @@ func TestResolvePolicy_DataURLNotAccessible(t *testing.T) {
 	}
 }
 
+func TestResolvePolicy_304WithoutConditionIsError(t *testing.T) {
+	srv, _ := serve(t, http.StatusNotModified, "")
+	_, err := testFetcher().ResolvePolicy(context.Background(), srv.URL)
+	if err == nil || !strings.Contains(err.Error(), "without a conditional request") {
+		t.Errorf("want a 304-without-condition error, got %v", err)
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Checksum verification
 // ---------------------------------------------------------------------------

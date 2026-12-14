@@ -74,7 +74,6 @@ type resolvedPolicy struct {
 	source       string
 	digest       string // sha256 of source
 	notModified  bool   // the conditional request returned 304
-	dediKey      string // identity of the DeDi record details; empty for bare rego
 	etag         string
 	lastModified string
 	maxAge       time.Duration // server freshness hint, if any
@@ -126,7 +125,6 @@ func (f *sourceFetcher) resolvePolicy(ctx context.Context, policyURL string, con
 	return &resolvedPolicy{
 		source:       source,
 		digest:       digestSource(source),
-		dediKey:      dediDetailsKey(details),
 		etag:         res.etag,
 		lastModified: res.lastModified,
 		maxAge:       minPositive(res.maxAge, dediTTL),
@@ -163,14 +161,6 @@ func parseTTL(v any) time.Duration {
 		}
 	}
 	return 0
-}
-
-// dediDetailsKey identifies the content-pointer fields of a DeDi record. If
-// any of them changes, the record has been rotated in place.
-func dediDetailsKey(d *dediDetails) string {
-	return strings.Join([]string{
-		d.DataURL, d.DataInline, d.DataURLChecksum, d.DataURLChecksumType,
-	}, "\x00")
 }
 
 // digestSource returns the sha256 hex digest of a resolved rego source.
@@ -295,6 +285,9 @@ func (f *sourceFetcher) fetchOnce(ctx context.Context, url string, cond fetchCon
 	defer resp.Body.Close()
 
 	if resp.StatusCode == http.StatusNotModified {
+		if cond.etag == "" && cond.lastModified == "" {
+			return nil, false, fmt.Errorf("HTTP 304 without a conditional request from %s", url)
+		}
 		return &fetchResult{
 			notModified:  true,
 			etag:         firstNonEmpty(resp.Header.Get("ETag"), cond.etag),
