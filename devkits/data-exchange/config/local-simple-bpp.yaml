@@ -33,7 +33,7 @@ modules:
           config:
             url: https://fabric.nfh.global/registry/dedi
             registryName: subscribers.beckn.one
-            allowedNetworkIDs: "nfh.global/testnet-deg,indiaenergystack.in/test-ies-data-sharing-network"
+            allowedNetworkIDs: "nfh.global/testnet-deg,indiaenergystack.in/winroom-ies-data-exchange,indiaenergystack.in/test-ies-data-sharing-network"
             timeout: 10
             retry_max: 3
             retry_wait_min: 100ms
@@ -118,7 +118,7 @@ modules:
           config:
             url: https://fabric.nfh.global/registry/dedi
             registryName: subscribers.beckn.one
-            allowedNetworkIDs: "nfh.global/testnet-deg,indiaenergystack.in/test-ies-data-sharing-network"
+            allowedNetworkIDs: "nfh.global/testnet-deg,indiaenergystack.in/winroom-ies-data-exchange,indiaenergystack.in/test-ies-data-sharing-network"
             timeout: 10
             retry_max: 3
             retry_wait_min: 100ms
