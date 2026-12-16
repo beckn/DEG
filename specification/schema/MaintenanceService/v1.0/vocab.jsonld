@@ -1,0 +1,184 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "beckn": "https://schema.nfh.global/core/v2.0/",
+    "deg": "https://schema.nfh.global/deg/MaintenanceService/v1.0/",
+    "schema": "https://schema.org/",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "deg:MaintenanceService",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Maintenance Service",
+      "rdfs:comment": "An operations and maintenance (O&M) service for energy resources: service types, covered resources and protocols, SLAs by severity, coverage area and fault detection."
+    },
+    {
+      "@id": "deg:faultDetection",
+      "@type": "rdf:Property",
+      "rdfs:label": "Fault Detection",
+      "rdfs:comment": "How the provider turns device signals into tickets. For OCPP chargers a missed heartbeat window is treated as an OFFLINE fault.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      }
+    },
+    {
+      "@id": "deg:serviceTypes",
+      "@type": "rdf:Property",
+      "rdfs:label": "Service Types",
+      "rdfs:comment": "Kinds of O&M work included. AMC: annual maintenance contract covering scheduled and breakdown work for a fixed fee. PREVENTIVE: scheduled inspection and upkeep visits. CORRECTIVE: repair of reported faults.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:coveredResourceTypes",
+      "@type": "rdf:Property",
+      "rdfs:label": "Covered Resource Types",
+      "rdfs:comment": "Energy resource kinds this service covers, using the EnergyResource `type` values (for example EV_CHARGER, EV_V2G, SOLAR_PV, BESS).",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:coveredResourceIds",
+      "@type": "rdf:Property",
+      "rdfs:label": "Covered Resource Ids",
+      "rdfs:comment": "The owner's resources covered by a contract, set on the contract's commitment (commitments[].resources[].resourceAttributes) from select onwards; omit in catalogs. EV chargers use the UBC format IND*<cpo>*<station>*<evse>*<connector>.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:supportedProtocols",
+      "@type": "rdf:Property",
+      "rdfs:label": "Supported Protocols",
+      "rdfs:comment": "Device protocols the provider can monitor and act on remotely. Values match EnergyResourceEVCharger `controlProtocol`.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:sla",
+      "@type": "rdf:Property",
+      "rdfs:label": "SLA",
+      "rdfs:comment": "Response and restore commitments, one entry per fault severity. Both are measured from the time the ticket is raised.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      }
+    },
+    {
+      "@id": "deg:responseTime",
+      "@type": "rdf:Property",
+      "rdfs:label": "Response Time",
+      "rdfs:comment": "Time to acknowledge and start work, as an ISO 8601 duration.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:duration"
+      }
+    },
+    {
+      "@id": "deg:restoreTime",
+      "@type": "rdf:Property",
+      "rdfs:label": "Restore Time",
+      "rdfs:comment": "Time to restore the resource to service, as an ISO 8601 duration.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:duration"
+      }
+    },
+    {
+      "@id": "deg:coverageArea",
+      "@type": "rdf:Property",
+      "rdfs:label": "Coverage Area",
+      "rdfs:comment": "Areas where on-site service is available (reuses Beckn Location).",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      }
+    },
+    {
+      "@id": "deg:preventiveVisitsPerYear",
+      "@type": "rdf:Property",
+      "rdfs:label": "Preventive Visits Per Year",
+      "rdfs:comment": "Scheduled preventive maintenance visits per resource per year.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:integer"
+      }
+    },
+    {
+      "@id": "deg:sparesPolicy",
+      "@type": "rdf:Property",
+      "rdfs:label": "Spares Policy",
+      "rdfs:comment": "Whether replacement parts are included in the service fee.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:accreditations",
+      "@type": "rdf:Property",
+      "rdfs:label": "Accreditations",
+      "rdfs:comment": "Authorisations held by the provider, for example as an OEM authorised service partner. issuedBy is the OEM or body; subjectId is the provider's identifier with it.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      }
+    },
+    {
+      "@id": "deg:detectionSources",
+      "@type": "rdf:Property",
+      "rdfs:label": "Detection Sources",
+      "rdfs:comment": "Signals the provider watches. Values match MaintenanceTicket `fault.source`.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      }
+    },
+    {
+      "@id": "deg:heartbeatInterval",
+      "@type": "rdf:Property",
+      "rdfs:label": "Heartbeat Interval",
+      "rdfs:comment": "Expected OCPP heartbeat interval, as an ISO 8601 duration.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:duration"
+      }
+    },
+    {
+      "@id": "deg:missedHeartbeatsForFault",
+      "@type": "rdf:Property",
+      "rdfs:label": "Missed Heartbeats For Fault",
+      "rdfs:comment": "Consecutive missed heartbeats after which an OFFLINE fault is raised.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceService"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:integer"
+      }
+    }
+  ]
+}
