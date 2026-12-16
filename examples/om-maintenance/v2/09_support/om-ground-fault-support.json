@@ -1,0 +1,40 @@
+{
+  "context": {
+    "version": "2.0.0",
+    "action": "support",
+    "networkId": "nfh.global/testnet-deg",
+    "bapId": "cpo.voltpath.example.com",
+    "bapUri": "https://cpo.voltpath.example.com/beckn/bap",
+    "bppId": "om.gridcare.example.com",
+    "bppUri": "https://om.gridcare.example.com/beckn/bpp",
+    "transactionId": "6f1c2a9e-3b7d-4e52-9a41-0c8d5e7f2b10",
+    "messageId": "5eb28064-917f-4d2c-b0a5-6f4e2b1cad05",
+    "timestamp": "2026-12-14T09:42:30Z",
+    "ttl": "PT30S"
+  },
+  "message": {
+    "support": {
+      "orderId": "c3e8b5a2-7d14-4f6b-8e29-5a1d0b9c4e73",
+      "descriptor": {
+        "code": "GROUND_FAULT",
+        "name": "Ground failure on BNR-01 connector 1",
+        "shortDesc": "OCPP 1.6J StatusNotification GroundFailure (vendor code E-0412) at 09:42 UTC on IND*voltpath*pun-bnr-01*IN*VPC*BNR*01*CCS2*A*CCS2-A. Connector is Faulted."
+      },
+      "channels": [
+        {
+          "@context": "https://schema.nfh.global/SupportInfo/v2.1/context.jsonld",
+          "@type": "SupportInfo",
+          "name": "VoltPath Network Operations Centre",
+          "telephone": "+91-20-6900-0000",
+          "email": "noc@voltpath.example.com",
+          "hoursAvailable": "Mon-Sun 24/7 IST",
+          "channels": [
+            "PHONE",
+            "EMAIL",
+            "WHATSAPP"
+          ]
+        }
+      ]
+    }
+  }
+}

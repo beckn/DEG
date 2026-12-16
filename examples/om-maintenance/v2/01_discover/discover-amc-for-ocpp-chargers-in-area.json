@@ -1,0 +1,38 @@
+{
+  "context": {
+    "version": "2.0.0",
+    "action": "discover",
+    "networkId": "nfh.global/testnet-deg",
+    "bapId": "cpo.voltpath.example.com",
+    "bapUri": "https://cpo.voltpath.example.com/beckn/bap",
+    "transactionId": "6f1c2a9e-3b7d-4e52-9a41-0c8d5e7f2b10",
+    "messageId": "1a7e4c20-5d3b-4f8e-9c61-2b0a8d7e6f01",
+    "timestamp": "2026-12-01T05:30:00Z",
+    "ttl": "PT30S",
+    "schemaContext": [
+      "https://schema.nfh.global/MaintenanceService/v1.0/context.jsonld"
+    ]
+  },
+  "message": {
+    "intent": {
+      "filters": {
+        "type": "jsonpath",
+        "expression": "$.catalogs[*].resources[?(@.resourceAttributes.coveredResourceTypes[?(@ == 'EV_CHARGER')] && @.resourceAttributes.supportedProtocols[?(@ == 'OCPP_1.6')])]"
+      },
+      "spatial": [
+        {
+          "op": "S_DWITHIN",
+          "targets": "$.catalogs[*].provider.availableAt[*].geo",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              73.8567,
+              18.5204
+            ]
+          },
+          "distanceMeters": 25000
+        }
+      ]
+    }
+  }
+}
