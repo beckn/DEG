@@ -1,0 +1,209 @@
+openapi: 3.1.1
+info:
+  title: MaintenanceService
+  version: '1.0'
+  description: >
+    Attribute schema for an operations and maintenance (O&M) service offered for
+    energy resources (Resource.resourceAttributes). Describes what an O&M provider
+    sells to a resource owner such as a charge point operator (CPO): the kind of
+    service (AMC, preventive, corrective), the resources and protocols it covers,
+    response and restore SLAs by severity, the coverage area and how faults are
+    detected.
+
+    Core fields (name, description, provider, price, validity) come from the core
+    Beckn objects (Catalog/Resource/Offer/Contract). Faults raised under a
+    confirmed O&M contract are carried by MaintenanceTicket/v1.0.
+components:
+  schemas:
+    MaintenanceService:
+      type: object
+      additionalProperties: false
+      required:
+      - serviceTypes
+      - coveredResourceTypes
+      - sla
+      x-tags:
+      - maintenance
+      - o-and-m
+      - amc
+      - energy-resource
+      - ocpp
+      - energy
+      x-jsonld:
+        '@context': ./context.jsonld
+        '@type': MaintenanceService
+      properties:
+        serviceTypes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          description: >
+            Kinds of O&M work included. AMC: annual maintenance contract covering
+            scheduled and breakdown work for a fixed fee. PREVENTIVE: scheduled
+            inspection and upkeep visits. CORRECTIVE: repair of reported faults.
+          items:
+            type: string
+            enum:
+            - AMC
+            - PREVENTIVE
+            - CORRECTIVE
+          example:
+          - AMC
+          x-jsonld:
+            '@id': deg:serviceTypes
+            '@container': '@set'
+        coveredResourceTypes:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          description: >
+            Energy resource kinds this service covers, using the EnergyResource `type`
+            values (for example EV_CHARGER, EV_V2G, SOLAR_PV, BESS).
+          items:
+            type: string
+          example:
+          - EV_CHARGER
+          x-jsonld:
+            '@id': deg:coveredResourceTypes
+            '@container': '@set'
+        coveredResourceIds:
+          type: array
+          uniqueItems: true
+          description: >
+            The owner's resources covered by a contract, set on the contract's
+            commitment (commitments[].resources[].resourceAttributes) from select
+            onwards; omit in catalogs. EV chargers use the UBC format
+            IND*<cpo>*<station>*<evse>*<connector>.
+          items:
+            type: string
+          example:
+          - IND*voltpath*pun-bnr-01*IN*VPC*BNR*01*CCS2*A*CCS2-A
+          x-jsonld:
+            '@id': deg:coveredResourceIds
+            '@container': '@set'
+        supportedProtocols:
+          type: array
+          uniqueItems: true
+          description: >
+            Device protocols the provider can monitor and act on remotely. Values match
+            EnergyResourceEVCharger `controlProtocol`.
+          items:
+            type: string
+            enum:
+            - OCPP_1.6
+            - OCPP_2.0.1
+            - OCPP_2.1
+            - Other
+          example:
+          - OCPP_1.6
+          - OCPP_2.0.1
+          x-jsonld:
+            '@id': deg:supportedProtocols
+            '@container': '@set'
+        sla:
+          type: array
+          minItems: 1
+          description: >
+            Response and restore commitments, one entry per fault severity. Both are
+            measured from the time the ticket is raised.
+          items:
+            $ref: '#/components/schemas/MaintenanceSla'
+          x-jsonld:
+            '@id': deg:sla
+        coverageArea:
+          type: array
+          minItems: 1
+          description: Areas where on-site service is available (reuses Beckn Location).
+          items:
+            $ref: https://schema.nfh.global/Location/v2.0/attributes.yaml#/components/schemas/Location
+          x-jsonld:
+            '@id': deg:coverageArea
+        faultDetection:
+          $ref: '#/components/schemas/FaultDetectionPolicy'
+        preventiveVisitsPerYear:
+          type: integer
+          minimum: 0
+          description: Scheduled preventive maintenance visits per resource per year.
+          example: 4
+          x-jsonld:
+            '@id': deg:preventiveVisitsPerYear
+        sparesPolicy:
+          type: string
+          enum:
+          - INCLUDED
+          - EXCLUDED
+          - AT_COST
+          description: Whether replacement parts are included in the service fee.
+          example: AT_COST
+          x-jsonld:
+            '@id': deg:sparesPolicy
+        accreditations:
+          type: array
+          description: >
+            Authorisations held by the provider, for example as an OEM authorised
+            service partner. issuedBy is the OEM or body; subjectId is the provider's
+            identifier with it.
+          items:
+            $ref: https://schema.nfh.global/IdRef/v1.0/attributes.yaml#/components/schemas/IdRef
+          x-jsonld:
+            '@id': deg:accreditations
+    MaintenanceSla:
+      type: object
+      additionalProperties: false
+      description: Response and restore times for one fault severity.
+      required:
+      - severity
+      - responseTime
+      - restoreTime
+      properties:
+        severity:
+          $ref: https://schema.nfh.global/MaintenanceTicket/v1.0/attributes.yaml#/components/schemas/FaultSeverity
+        responseTime:
+          type: string
+          pattern: ^P(\d+D)?(T(\d+H)?(\d+M)?(\d+S)?)?$
+          description: Time to acknowledge and start work, as an ISO 8601 duration.
+          example: PT2H
+          x-jsonld:
+            '@id': deg:responseTime
+        restoreTime:
+          type: string
+          pattern: ^P(\d+D)?(T(\d+H)?(\d+M)?(\d+S)?)?$
+          description: Time to restore the resource to service, as an ISO 8601 duration.
+          example: PT24H
+          x-jsonld:
+            '@id': deg:restoreTime
+    FaultDetectionPolicy:
+      type: object
+      additionalProperties: false
+      description: >
+        How the provider turns device signals into tickets. For OCPP chargers a
+        missed heartbeat window is treated as an OFFLINE fault.
+      x-jsonld:
+        '@id': deg:faultDetection
+      properties:
+        sources:
+          type: array
+          uniqueItems: true
+          description: Signals the provider watches. Values match MaintenanceTicket `fault.source`.
+          items:
+            $ref: https://schema.nfh.global/MaintenanceTicket/v1.0/attributes.yaml#/components/schemas/FaultSource
+          example:
+          - HEARTBEAT_MISSED
+          - STATUS_NOTIFICATION
+          x-jsonld:
+            '@id': deg:detectionSources
+            '@container': '@set'
+        heartbeatInterval:
+          type: string
+          pattern: ^P(\d+D)?(T(\d+H)?(\d+M)?(\d+S)?)?$
+          description: Expected OCPP heartbeat interval, as an ISO 8601 duration.
+          example: PT5M
+          x-jsonld:
+            '@id': deg:heartbeatInterval
+        missedHeartbeatsForFault:
+          type: integer
+          minimum: 1
+          description: Consecutive missed heartbeats after which an OFFLINE fault is raised.
+          example: 3
+          x-jsonld:
+            '@id': deg:missedHeartbeatsForFault

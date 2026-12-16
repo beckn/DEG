@@ -1,0 +1,41 @@
+{
+  "context": {
+    "version": "2.0.0",
+    "action": "on_support",
+    "networkId": "nfh.global/testnet-deg",
+    "bapId": "cpo.voltpath.example.com",
+    "bapUri": "https://cpo.voltpath.example.com/beckn/bap",
+    "bppId": "om.gridcare.example.com",
+    "bppUri": "https://om.gridcare.example.com/beckn/bpp",
+    "transactionId": "6f1c2a9e-3b7d-4e52-9a41-0c8d5e7f2b10",
+    "messageId": "5eb28064-917f-4d2c-b0a5-6f4e2b1cad05",
+    "timestamp": "2026-12-14T09:42:32Z",
+    "ttl": "PT30S"
+  },
+  "message": {
+    "support": {
+      "orderId": "c3e8b5a2-7d14-4f6b-8e29-5a1d0b9c4e73",
+      "descriptor": {
+        "code": "OPEN",
+        "name": "Ticket OMT-2026-000184",
+        "shortDesc": "Critical fault. Response due by 11:42 UTC, restore due by 09:42 UTC on 15 Dec."
+      },
+      "channels": [
+        {
+          "@context": "https://schema.nfh.global/SupportInfo/v2.1/context.jsonld",
+          "@type": "SupportInfo",
+          "name": "GridCare O&M Helpdesk",
+          "telephone": "+91-20-6800-0000",
+          "email": "helpdesk@gridcare-om.example.com",
+          "url": "https://desk.gridcare-om.example.com/tickets/48213",
+          "hoursAvailable": "Mon-Sun 24/7 IST",
+          "channels": [
+            "PHONE",
+            "EMAIL",
+            "WEB"
+          ]
+        }
+      ]
+    }
+  }
+}

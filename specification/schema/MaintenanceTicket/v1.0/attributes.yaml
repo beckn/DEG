@@ -1,0 +1,359 @@
+openapi: 3.1.1
+info:
+  title: MaintenanceTicket
+  version: '1.0'
+  description: >
+    Attribute schema for a maintenance ticket raised against an energy resource
+    under an O&M contract (Performance.performanceAttributes). Records the fault as
+    the device reported it (protocol, raw code, source, time), its normalised
+    category and severity, the ticket status, the reference in the O&M provider's
+    own ticketing system, and the resolution.
+
+    A ticket is raised with `support` / `on_support` and its progress is reported
+    in `on_status` / `on_update` as a Contract.performance[] entry, so the resource
+    owner, the O&M provider and the network keep the same record.
+components:
+  schemas:
+    MaintenanceTicket:
+      type: object
+      additionalProperties: false
+      required:
+      - ticketId
+      - resourceId
+      - fault
+      - status
+      - raisedAt
+      x-tags:
+      - maintenance
+      - o-and-m
+      - ticket
+      - fault
+      - ocpp
+      - energy
+      x-jsonld:
+        '@context': ./context.jsonld
+        '@type': MaintenanceTicket
+      properties:
+        ticketId:
+          type: string
+          description: Ticket identifier shared on the network, assigned by the O&M provider.
+          example: OMT-2026-000184
+          x-jsonld:
+            '@id': deg:ticketId
+        externalTicketRef:
+          $ref: '#/components/schemas/ExternalTicketRef'
+        resourceId:
+          type: string
+          description: >
+            Identifier of the faulty resource. For EV chargers use the UBC format
+            IND*<cpo>*<station>*<evse>*<connector>; other resources use their
+            EnergyResource id.
+          example: IND*voltpath*pun-bnr-01*IN*VPC*BNR*01*CCS2*A*CCS2-A
+          x-jsonld:
+            '@id': deg:resourceId
+        resourceType:
+          type: string
+          description: EnergyResource `type` of the faulty resource (for example EV_CHARGER).
+          example: EV_CHARGER
+          x-jsonld:
+            '@id': deg:resourceType
+        fault:
+          $ref: '#/components/schemas/Fault'
+        status:
+          $ref: '#/components/schemas/TicketStatus'
+        slaDue:
+          type: object
+          additionalProperties: false
+          description: Deadlines derived from the contract's MaintenanceService SLA for this severity.
+          x-jsonld:
+            '@id': deg:slaDue
+          properties:
+            respondBy:
+              type: string
+              format: date-time
+              x-jsonld:
+                '@id': deg:respondBy
+            restoreBy:
+              type: string
+              format: date-time
+              x-jsonld:
+                '@id': deg:restoreBy
+        raisedAt:
+          type: string
+          format: date-time
+          description: When the ticket was raised.
+          x-jsonld:
+            '@id': deg:raisedAt
+        acknowledgedAt:
+          type: string
+          format: date-time
+          x-jsonld:
+            '@id': deg:acknowledgedAt
+        resolvedAt:
+          type: string
+          format: date-time
+          x-jsonld:
+            '@id': deg:resolvedAt
+        closedAt:
+          type: string
+          format: date-time
+          x-jsonld:
+            '@id': deg:closedAt
+        resolution:
+          $ref: '#/components/schemas/Resolution'
+        history:
+          type: array
+          description: Status changes in time order, so every party holds the same event log.
+          items:
+            $ref: '#/components/schemas/TicketEvent'
+          x-jsonld:
+            '@id': deg:history
+            '@container': '@list'
+        telemetry:
+          description: Optional readings around the fault, such as heartbeat gaps or temperature.
+          $ref: https://schema.nfh.global/BecknTimeSeries/v1.0/attributes.yaml#/components/schemas/BecknTimeSeries
+          x-jsonld:
+            '@id': deg:telemetry
+    Fault:
+      type: object
+      additionalProperties: false
+      description: The fault as detected, in raw protocol form and normalised.
+      required:
+      - category
+      - severity
+      - source
+      - detectedAt
+      x-jsonld:
+        '@id': deg:fault
+      properties:
+        category:
+          $ref: '#/components/schemas/FaultCategory'
+        severity:
+          $ref: '#/components/schemas/FaultSeverity'
+        source:
+          $ref: '#/components/schemas/FaultSource'
+        detectedAt:
+          type: string
+          format: date-time
+          description: When the fault was detected (device timestamp where available).
+          x-jsonld:
+            '@id': deg:detectedAt
+        protocol:
+          type: string
+          enum:
+          - OCPP_1.6
+          - OCPP_2.0.1
+          - OCPP_2.1
+          - Other
+          description: Protocol of the message that reported the fault.
+          example: OCPP_1.6
+          x-jsonld:
+            '@id': deg:protocol
+        rawCode:
+          type: string
+          description: >
+            Error code as sent by the device. OCPP 1.6J: StatusNotification
+            `errorCode` (ChargePointErrorCode). OCPP 2.0.1: NotifyEvent
+            `component.name` and `variable.name`, joined with a slash.
+          example: GroundFailure
+          x-jsonld:
+            '@id': deg:rawCode
+        vendorErrorCode:
+          type: string
+          description: Vendor-specific code (OCPP 1.6J `vendorErrorCode`, 2.0.1 `techCode`).
+          example: E-0412
+          x-jsonld:
+            '@id': deg:vendorErrorCode
+        evseId:
+          type: integer
+          minimum: 0
+          description: OCPP EVSE id (2.0.1) the fault applies to, where known.
+          x-jsonld:
+            '@id': deg:ocppEvseId
+        connectorId:
+          type: integer
+          minimum: 0
+          description: OCPP connector id the fault applies to; 0 means the whole charge point.
+          example: 1
+          x-jsonld:
+            '@id': deg:ocppConnectorId
+        lastHeartbeatAt:
+          type: string
+          format: date-time
+          description: Last heartbeat received, for HEARTBEAT_MISSED faults.
+          x-jsonld:
+            '@id': deg:lastHeartbeatAt
+        description:
+          type: string
+          description: Free-text note from the reporter.
+          x-jsonld:
+            '@id': schema:description
+    FaultCategory:
+      description: >
+        Normalised fault category. Seeded from OCPP 1.6J ChargePointErrorCode and
+        OCPP 2.0.1 NotifyEvent components; OFFLINE covers a missed heartbeat window.
+        Networks and providers may add their own values with an `x-` prefix
+        (for example x-cable-theft) until they are added here.
+      example: GROUND_FAULT
+      x-jsonld:
+        '@id': deg:faultCategory
+      anyOf:
+      - type: string
+        enum:
+        - OFFLINE
+        - CONNECTOR_LOCK
+        - EV_COMMUNICATION
+        - GROUND_FAULT
+        - OVER_CURRENT
+        - OVER_VOLTAGE
+        - UNDER_VOLTAGE
+        - OVER_TEMPERATURE
+        - POWER_METER
+        - POWER_SWITCH
+        - POWER_MODULE
+        - READER
+        - DISPLAY
+        - COMMUNICATION
+        - RESET_FAILURE
+        - LOCAL_LIST_CONFLICT
+        - INTERNAL_ERROR
+        - PHYSICAL_DAMAGE
+        - OTHER
+      - type: string
+        pattern: ^x-[a-z0-9]+(-[a-z0-9]+)*$
+    TicketStatus:
+      type: string
+      enum:
+      - OPEN
+      - ACKNOWLEDGED
+      - IN_PROGRESS
+      - ON_HOLD
+      - RESOLVED
+      - CLOSED
+      - CANCELLED
+      description: >
+        Ticket state. OPEN: raised, not yet accepted. ACKNOWLEDGED: accepted by the
+        provider. IN_PROGRESS: work started (remote or on site). ON_HOLD: waiting on
+        the owner, parts or access. RESOLVED: provider reports the resource restored.
+        CLOSED: owner accepts the resolution. CANCELLED: raised in error or duplicate.
+      example: IN_PROGRESS
+      x-jsonld:
+        '@id': deg:ticketStatus
+    FaultSeverity:
+      type: string
+      enum:
+      - CRITICAL
+      - MAJOR
+      - MINOR
+      description: >
+        CRITICAL: resource cannot serve at all. MAJOR: resource serves with reduced
+        capacity or some connectors down. MINOR: no loss of service (for example a
+        display or reader fault with a fallback).
+      example: CRITICAL
+      x-jsonld:
+        '@id': deg:faultSeverity
+    FaultSource:
+      type: string
+      enum:
+      - HEARTBEAT_MISSED
+      - STATUS_NOTIFICATION
+      - NOTIFY_EVENT
+      - MANUAL
+      description: >
+        HEARTBEAT_MISSED: no OCPP Heartbeat within the agreed window.
+        STATUS_NOTIFICATION: OCPP 1.6J StatusNotification with an error code.
+        NOTIFY_EVENT: OCPP 2.0.1 NotifyEvent for a component problem.
+        MANUAL: reported by a person (site staff, driver complaint, inspection).
+      example: STATUS_NOTIFICATION
+      x-jsonld:
+        '@id': deg:faultSource
+    ExternalTicketRef:
+      type: object
+      additionalProperties: false
+      description: >
+        The ticket in the O&M provider's own ticketing system (for example Zoho Desk
+        or Azure DevOps). Only a reference; the ticketing system itself is out of scope.
+      required:
+      - system
+      - id
+      x-jsonld:
+        '@id': deg:externalTicketRef
+      properties:
+        system:
+          type: string
+          description: Name of the ticketing system.
+          example: Zoho Desk
+          x-jsonld:
+            '@id': deg:ticketSystem
+        id:
+          type: string
+          description: Ticket id in that system.
+          example: '48213'
+          x-jsonld:
+            '@id': schema:identifier
+        url:
+          type: string
+          format: uri
+          description: Link to the ticket, if the owner may open it.
+          x-jsonld:
+            '@id': schema:url
+    Resolution:
+      type: object
+      additionalProperties: false
+      description: What was done to restore the resource.
+      required:
+      - action
+      x-jsonld:
+        '@id': deg:resolution
+      properties:
+        action:
+          type: string
+          enum:
+          - REMOTE_RESET
+          - REMOTE_CONFIGURATION
+          - FIRMWARE_UPDATE
+          - ON_SITE_REPAIR
+          - PART_REPLACED
+          - NO_FAULT_FOUND
+          - OTHER
+          description: Main action taken.
+          example: PART_REPLACED
+          x-jsonld:
+            '@id': deg:resolutionAction
+        rootCause:
+          type: string
+          description: Root cause found, in free text.
+          x-jsonld:
+            '@id': deg:rootCause
+        partsReplaced:
+          type: array
+          items:
+            type: string
+          description: Parts replaced, in free text.
+          x-jsonld:
+            '@id': deg:partsReplaced
+            '@container': '@set'
+        notes:
+          type: string
+          description: Resolution notes.
+          x-jsonld:
+            '@id': deg:resolutionNotes
+    TicketEvent:
+      type: object
+      additionalProperties: false
+      description: One status change of the ticket.
+      required:
+      - status
+      - at
+      properties:
+        status:
+          $ref: '#/components/schemas/TicketStatus'
+        at:
+          type: string
+          format: date-time
+          x-jsonld:
+            '@id': deg:eventTime
+        note:
+          type: string
+          x-jsonld:
+            '@id': deg:eventNote
