@@ -1,0 +1,72 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "schema": "https://schema.org/",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "beckn": "https://schema.nfh.global/core/v2.0/",
+    "deg": "https://schema.nfh.global/deg/MaintenanceTicket/v1.0/",
+    "MaintenanceTicket": "deg:MaintenanceTicket",
+    "ticketId": "deg:ticketId",
+    "externalTicketRef": {
+      "@id": "deg:externalTicketRef",
+      "@context": {
+        "system": "deg:ticketSystem",
+        "id": "schema:identifier",
+        "url": { "@id": "schema:url", "@type": "@id" }
+      }
+    },
+    "resourceId": "deg:resourceId",
+    "resourceType": "deg:resourceType",
+    "fault": {
+      "@id": "deg:fault",
+      "@context": {
+        "category": "deg:faultCategory",
+        "severity": "deg:faultSeverity",
+        "source": "deg:faultSource",
+        "detectedAt": { "@id": "deg:detectedAt", "@type": "xsd:dateTime" },
+        "protocol": "deg:protocol",
+        "rawCode": "deg:rawCode",
+        "vendorErrorCode": "deg:vendorErrorCode",
+        "evseId": { "@id": "deg:ocppEvseId", "@type": "xsd:integer" },
+        "connectorId": { "@id": "deg:ocppConnectorId", "@type": "xsd:integer" },
+        "lastHeartbeatAt": { "@id": "deg:lastHeartbeatAt", "@type": "xsd:dateTime" },
+        "description": "schema:description"
+      }
+    },
+    "status": "deg:ticketStatus",
+    "slaDue": {
+      "@id": "deg:slaDue",
+      "@context": {
+        "respondBy": { "@id": "deg:respondBy", "@type": "xsd:dateTime" },
+        "restoreBy": { "@id": "deg:restoreBy", "@type": "xsd:dateTime" }
+      }
+    },
+    "raisedAt": { "@id": "deg:raisedAt", "@type": "xsd:dateTime" },
+    "acknowledgedAt": { "@id": "deg:acknowledgedAt", "@type": "xsd:dateTime" },
+    "resolvedAt": { "@id": "deg:resolvedAt", "@type": "xsd:dateTime" },
+    "closedAt": { "@id": "deg:closedAt", "@type": "xsd:dateTime" },
+    "resolution": {
+      "@id": "deg:resolution",
+      "@context": {
+        "action": "deg:resolutionAction",
+        "rootCause": "deg:rootCause",
+        "partsReplaced": { "@id": "deg:partsReplaced", "@container": "@set" },
+        "notes": "deg:resolutionNotes"
+      }
+    },
+    "history": {
+      "@id": "deg:history",
+      "@container": "@list",
+      "@context": {
+        "at": { "@id": "deg:eventTime", "@type": "xsd:dateTime" },
+        "note": "deg:eventNote"
+      }
+    },
+    "telemetry": {
+      "@id": "deg:telemetry",
+      "@context": "https://schema.nfh.global/BecknTimeSeries/v1.0/context.jsonld"
+    }
+  }
+}

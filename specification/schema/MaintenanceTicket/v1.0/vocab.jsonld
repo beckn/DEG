@@ -1,0 +1,397 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "beckn": "https://schema.nfh.global/core/v2.0/",
+    "deg": "https://schema.nfh.global/deg/MaintenanceTicket/v1.0/",
+    "schema": "https://schema.org/",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@graph": [
+    {
+      "@id": "deg:MaintenanceTicket",
+      "@type": "rdfs:Class",
+      "rdfs:label": "Maintenance Ticket",
+      "rdfs:comment": "A maintenance ticket raised against an energy resource under an O&M contract, from the detected fault to its resolution."
+    },
+    {
+      "@id": "deg:resolution",
+      "@type": "rdf:Property",
+      "rdfs:label": "Resolution",
+      "rdfs:comment": "What was done to restore the resource.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      }
+    },
+    {
+      "@id": "deg:externalTicketRef",
+      "@type": "rdf:Property",
+      "rdfs:label": "External Ticket Ref",
+      "rdfs:comment": "The ticket in the O&M provider's own ticketing system (for example Zoho Desk or Azure DevOps). Only a reference; the ticketing system itself is out of scope.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      }
+    },
+    {
+      "@id": "deg:fault",
+      "@type": "rdf:Property",
+      "rdfs:label": "Fault",
+      "rdfs:comment": "The fault as detected, in raw protocol form and normalised.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      }
+    },
+    {
+      "@id": "deg:ticketId",
+      "@type": "rdf:Property",
+      "rdfs:label": "Ticket Id",
+      "rdfs:comment": "Ticket identifier shared on the network, assigned by the O&M provider.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:resourceId",
+      "@type": "rdf:Property",
+      "rdfs:label": "Resource Id",
+      "rdfs:comment": "Identifier of the faulty resource. For EV chargers use the UBC format IND*<cpo>*<station>*<evse>*<connector>; other resources use their EnergyResource id.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:resourceType",
+      "@type": "rdf:Property",
+      "rdfs:label": "Resource Type",
+      "rdfs:comment": "EnergyResource `type` of the faulty resource (for example EV_CHARGER).",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:slaDue",
+      "@type": "rdf:Property",
+      "rdfs:label": "SLA Due",
+      "rdfs:comment": "Deadlines derived from the contract's MaintenanceService SLA for this severity.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      }
+    },
+    {
+      "@id": "deg:respondBy",
+      "@type": "rdf:Property",
+      "rdfs:label": "Respond By",
+      "rdfs:comment": "Deadline by which the provider must acknowledge and start work on the fault.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "deg:restoreBy",
+      "@type": "rdf:Property",
+      "rdfs:label": "Restore By",
+      "rdfs:comment": "Deadline by which the resource must be restored to service.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "deg:raisedAt",
+      "@type": "rdf:Property",
+      "rdfs:label": "Raised At",
+      "rdfs:comment": "When the ticket was raised.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "deg:acknowledgedAt",
+      "@type": "rdf:Property",
+      "rdfs:label": "Acknowledged At",
+      "rdfs:comment": "When the provider acknowledged the ticket.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "deg:resolvedAt",
+      "@type": "rdf:Property",
+      "rdfs:label": "Resolved At",
+      "rdfs:comment": "When the provider reported the resource restored.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "deg:closedAt",
+      "@type": "rdf:Property",
+      "rdfs:label": "Closed At",
+      "rdfs:comment": "When the owner accepted the resolution and closed the ticket.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "deg:history",
+      "@type": "rdf:Property",
+      "rdfs:label": "History",
+      "rdfs:comment": "Status changes in time order, so every party holds the same event log.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      }
+    },
+    {
+      "@id": "deg:eventTime",
+      "@type": "rdf:Property",
+      "rdfs:label": "Event Time",
+      "rdfs:comment": "When this ticket status change occurred.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "deg:eventNote",
+      "@type": "rdf:Property",
+      "rdfs:label": "Event Note",
+      "rdfs:comment": "Free-text note attached to this ticket status change.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:telemetry",
+      "@type": "rdf:Property",
+      "rdfs:label": "Telemetry",
+      "rdfs:comment": "Optional readings around the fault, such as heartbeat gaps or temperature.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      }
+    },
+    {
+      "@id": "deg:detectedAt",
+      "@type": "rdf:Property",
+      "rdfs:label": "Detected At",
+      "rdfs:comment": "When the fault was detected (device timestamp where available).",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "deg:protocol",
+      "@type": "rdf:Property",
+      "rdfs:label": "Protocol",
+      "rdfs:comment": "Protocol of the message that reported the fault.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:rawCode",
+      "@type": "rdf:Property",
+      "rdfs:label": "Raw Code",
+      "rdfs:comment": "Error code as sent by the device. OCPP 1.6J: StatusNotification `errorCode` (ChargePointErrorCode). OCPP 2.0.1: NotifyEvent `component.name` and `variable.name`, joined with a slash.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:vendorErrorCode",
+      "@type": "rdf:Property",
+      "rdfs:label": "Vendor Error Code",
+      "rdfs:comment": "Vendor-specific code (OCPP 1.6J `vendorErrorCode`, 2.0.1 `techCode`).",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:ocppEvseId",
+      "@type": "rdf:Property",
+      "rdfs:label": "OCPP EVSE Id",
+      "rdfs:comment": "OCPP EVSE id (2.0.1) the fault applies to, where known.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:integer"
+      }
+    },
+    {
+      "@id": "deg:ocppConnectorId",
+      "@type": "rdf:Property",
+      "rdfs:label": "OCPP Connector Id",
+      "rdfs:comment": "OCPP connector id the fault applies to; 0 means the whole charge point.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:integer"
+      }
+    },
+    {
+      "@id": "deg:lastHeartbeatAt",
+      "@type": "rdf:Property",
+      "rdfs:label": "Last Heartbeat At",
+      "rdfs:comment": "Last heartbeat received, for HEARTBEAT_MISSED faults.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:dateTime"
+      }
+    },
+    {
+      "@id": "deg:faultCategory",
+      "@type": "rdf:Property",
+      "rdfs:label": "Fault Category",
+      "rdfs:comment": "Normalised fault category. Seeded from OCPP 1.6J ChargePointErrorCode and OCPP 2.0.1 NotifyEvent components; OFFLINE covers a missed heartbeat window. Networks and providers may add their own values with an `x-` prefix (for example x-cable-theft) until they are added here.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:ticketStatus",
+      "@type": "rdf:Property",
+      "rdfs:label": "Ticket Status",
+      "rdfs:comment": "Ticket state. OPEN: raised, not yet accepted. ACKNOWLEDGED: accepted by the provider. IN_PROGRESS: work started (remote or on site). ON_HOLD: waiting on the owner, parts or access. RESOLVED: provider reports the resource restored. CLOSED: owner accepts the resolution. CANCELLED: raised in error or duplicate.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:faultSeverity",
+      "@type": "rdf:Property",
+      "rdfs:label": "Fault Severity",
+      "rdfs:comment": "CRITICAL: resource cannot serve at all. MAJOR: resource serves with reduced capacity or some connectors down. MINOR: no loss of service (for example a display or reader fault with a fallback).",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:faultSource",
+      "@type": "rdf:Property",
+      "rdfs:label": "Fault Source",
+      "rdfs:comment": "HEARTBEAT_MISSED: no OCPP Heartbeat within the agreed window. STATUS_NOTIFICATION: OCPP 1.6J StatusNotification with an error code. NOTIFY_EVENT: OCPP 2.0.1 NotifyEvent for a component problem. MANUAL: reported by a person (site staff, driver complaint, inspection).",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:ticketSystem",
+      "@type": "rdf:Property",
+      "rdfs:label": "Ticket System",
+      "rdfs:comment": "Name of the ticketing system.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:resolutionAction",
+      "@type": "rdf:Property",
+      "rdfs:label": "Resolution Action",
+      "rdfs:comment": "Main action taken.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:rootCause",
+      "@type": "rdf:Property",
+      "rdfs:label": "Root Cause",
+      "rdfs:comment": "Root cause found, in free text.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:partsReplaced",
+      "@type": "rdf:Property",
+      "rdfs:label": "Parts Replaced",
+      "rdfs:comment": "Parts replaced, in free text.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    },
+    {
+      "@id": "deg:resolutionNotes",
+      "@type": "rdf:Property",
+      "rdfs:label": "Resolution Notes",
+      "rdfs:comment": "Resolution notes.",
+      "rdfs:domain": {
+        "@id": "deg:MaintenanceTicket"
+      },
+      "schema:rangeIncludes": {
+        "@id": "xsd:string"
+      }
+    }
+  ]
+}

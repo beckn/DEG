@@ -1,0 +1,73 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "schema": "https://schema.org/",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "beckn": "https://schema.nfh.global/core/v2.0/",
+    "deg": "https://schema.nfh.global/deg/MaintenanceService/v1.0/",
+    "mt": "https://schema.nfh.global/deg/MaintenanceTicket/v1.0/",
+    "MaintenanceService": "deg:MaintenanceService",
+    "serviceTypes": {
+      "@id": "deg:serviceTypes",
+      "@container": "@set"
+    },
+    "coveredResourceTypes": {
+      "@id": "deg:coveredResourceTypes",
+      "@container": "@set"
+    },
+    "coveredResourceIds": {
+      "@id": "deg:coveredResourceIds",
+      "@container": "@set"
+    },
+    "supportedProtocols": {
+      "@id": "deg:supportedProtocols",
+      "@container": "@set"
+    },
+    "sla": {
+      "@id": "deg:sla",
+      "@context": {
+        "severity": "mt:faultSeverity",
+        "responseTime": {
+          "@id": "deg:responseTime",
+          "@type": "xsd:duration"
+        },
+        "restoreTime": {
+          "@id": "deg:restoreTime",
+          "@type": "xsd:duration"
+        }
+      }
+    },
+    "coverageArea": {
+      "@id": "deg:coverageArea",
+      "@context": "https://schema.nfh.global/Location/v2.0/context.jsonld"
+    },
+    "faultDetection": {
+      "@id": "deg:faultDetection",
+      "@context": {
+        "sources": {
+          "@id": "deg:detectionSources",
+          "@container": "@set"
+        },
+        "heartbeatInterval": {
+          "@id": "deg:heartbeatInterval",
+          "@type": "xsd:duration"
+        },
+        "missedHeartbeatsForFault": {
+          "@id": "deg:missedHeartbeatsForFault",
+          "@type": "xsd:integer"
+        }
+      }
+    },
+    "preventiveVisitsPerYear": {
+      "@id": "deg:preventiveVisitsPerYear",
+      "@type": "xsd:integer"
+    },
+    "sparesPolicy": "deg:sparesPolicy",
+    "accreditations": {
+      "@id": "deg:accreditations",
+      "@context": "https://schema.nfh.global/IdRef/v1.0/context.jsonld"
+    }
+  }
+}
