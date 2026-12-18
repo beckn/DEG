@@ -40,10 +40,22 @@ type Config struct {
 	// Default: empty (never enforce).
 	ViolationActions []string
 
-	// CacheTTL is how long a compiled rego policy is cached before re-fetch.
-	// Must be at least MinCacheTTL so registries like DeDi see at most one
-	// fetch per policy URL per day. Default: 1 day.
+	// CacheTTL is the hard upper bound on how long a cached policy may be
+	// served while its source cannot be revalidated. Successful revalidation
+	// extends it; repeated transient failures stop being tolerated once this
+	// much time has passed since the last successful resolution. Must be at
+	// least MinCacheTTL. Default: 1 day.
 	CacheTTL time.Duration
+
+	// RevalidateInterval bounds how long a compiled policy may be served
+	// without checking whether the source changed. On each expiry the policy
+	// URL is re-requested conditionally (ETag / If-Modified-Since); a 304
+	// keeps the compiled policy, while a changed record is re-resolved and
+	// recompiled. This closes the in-place DeDi rotation gap without
+	// re-downloading an unchanged policy. Set to 0 to disable revalidation
+	// (entries then live for CacheTTL). Default: 10 minutes (the TTL DeDi
+	// advertises).
+	RevalidateInterval time.Duration
 
 	// MaxCacheEntries is the LRU bound on cached compiled policies.
 	// Default: 50.
@@ -138,10 +150,21 @@ const (
 	OutputModeJSONLD = "jsonld"
 )
 
-// MinCacheTTL is the lowest accepted cacheTTL. Policies change rarely and
-// every expiry re-hits the policy registry (DeDi) plus the data_url host,
-// so anything below a day is rejected at startup.
-const MinCacheTTL = 24 * time.Hour
+const (
+	// MinCacheTTL is the lowest accepted cacheTTL. It is the hard limit on
+	// serving a policy without a successful revalidation, so anything below
+	// a day is rejected at startup.
+	MinCacheTTL = 24 * time.Hour
+
+	// DefaultRevalidateInterval matches the freshness DeDi advertises
+	// (ttl: 600) and bounds how long an in-place record rotation can go
+	// unnoticed.
+	DefaultRevalidateInterval = 10 * time.Minute
+
+	// MinRevalidateInterval prevents a misconfiguration from turning every
+	// message into a registry request.
+	MinRevalidateInterval = 30 * time.Second
+)
 
 // DefaultConfig returns a Config seeded with sensible defaults for the
 // non-primary fields. Primary behavior knobs (OutputPath, OutputMode) are
@@ -151,6 +174,7 @@ func DefaultConfig() *Config {
 		Enabled:            true,
 		Actions:            []string{"on_status"},
 		CacheTTL:           MinCacheTTL,
+		RevalidateInterval: DefaultRevalidateInterval,
 		MaxCacheEntries:    50,
 		PolicyFetchTimeout: 30 * time.Second,
 		FetchRetries:       2,
@@ -183,16 +207,27 @@ func ParseConfig(cfg map[string]string) (*Config, error) {
 	}
 
 	if ttl, ok := cfg["cacheTTL"]; ok && ttl != "" {
-		seconds, err := strconv.Atoi(ttl)
+		d, err := parseSecondsOrDuration(ttl)
 		if err != nil {
-			d, err2 := time.ParseDuration(ttl)
-			if err2 != nil {
-				return nil, err
-			}
-			config.CacheTTL = d
-		} else {
-			config.CacheTTL = time.Duration(seconds) * time.Second
+			return nil, fmt.Errorf("contractpolicyenforcer: invalid cacheTTL %q: %w", ttl, err)
 		}
+		config.CacheTTL = d
+	}
+
+	if v, ok := cfg["revalidateInterval"]; ok && v != "" {
+		d, err := parseSecondsOrDuration(v)
+		if err != nil {
+			return nil, fmt.Errorf("contractpolicyenforcer: invalid revalidateInterval %q: %w", v, err)
+		}
+		if d < 0 {
+			return nil, fmt.Errorf("contractpolicyenforcer: invalid revalidateInterval %q (want >= 0)", v)
+		}
+		if d > 0 && d < MinRevalidateInterval {
+			return nil, fmt.Errorf(
+				"contractpolicyenforcer: revalidateInterval %s is below the minimum %s (set 0 to disable)",
+				d, MinRevalidateInterval)
+		}
+		config.RevalidateInterval = d
 	}
 
 	if max, ok := cfg["maxCacheEntries"]; ok && max != "" {
@@ -280,6 +315,16 @@ func ParseConfig(cfg map[string]string) (*Config, error) {
 	}
 
 	return config, nil
+}
+
+// parseSecondsOrDuration accepts a bare number (seconds) or a Go duration
+// string such as "10m".
+func parseSecondsOrDuration(v string) (time.Duration, error) {
+	v = strings.TrimSpace(v)
+	if secs, err := strconv.Atoi(v); err == nil {
+		return time.Duration(secs) * time.Second, nil
+	}
+	return time.ParseDuration(v)
 }
 
 // splitCSV splits a comma-separated config value, trimming whitespace and
