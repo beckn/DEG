@@ -1,0 +1,295 @@
+{
+  "context": {
+    "version": "2.0.0",
+    "action": "on_discover",
+    "networkId": "nfh.global/testnet-deg",
+    "bapId": "cpo.voltpath.example.com",
+    "bapUri": "https://cpo.voltpath.example.com/beckn/bap",
+    "bppId": "example-cds.com",
+    "bppUri": "https://example-cds.com/pilot/cds/energy/v2",
+    "transactionId": "6f1c2a9e-3b7d-4e52-9a41-0c8d5e7f2b10",
+    "messageId": "1a7e4c20-5d3b-4f8e-9c61-2b0a8d7e6f01",
+    "timestamp": "2026-12-01T05:30:02Z",
+    "ttl": "PT30S"
+  },
+  "message": {
+    "catalogs": [
+      {
+        "id": "catalog-gridcare-om-ev",
+        "descriptor": {
+          "name": "GridCare EV charger O&M",
+          "shortDesc": "AMC and on-call repair for OCPP chargers in Pune"
+        },
+        "bppId": "om.gridcare.example.com",
+        "bppUri": "https://om.gridcare.example.com/beckn/bpp",
+        "provider": {
+          "id": "gridcare-om",
+          "descriptor": {
+            "name": "GridCare O&M Services Pvt Ltd"
+          },
+          "availableAt": [
+            {
+              "geo": {
+                "type": "Point",
+                "coordinates": [
+                  73.8567,
+                  18.5204
+                ]
+              },
+              "address": {
+                "streetAddress": "Office 4, Baner Road",
+                "addressLocality": "Pune",
+                "addressRegion": "Maharashtra",
+                "postalCode": "411045",
+                "addressCountry": "IN"
+              }
+            }
+          ]
+        },
+        "resources": [
+          {
+            "id": "gridcare-amc-ev-ocpp",
+            "descriptor": {
+              "name": "Comprehensive AMC for OCPP EV chargers",
+              "shortDesc": "Remote monitoring, 4 preventive visits a year and breakdown repair"
+            },
+            "resourceAttributes": {
+              "@context": "https://schema.nfh.global/MaintenanceService/v1.0/context.jsonld",
+              "@type": "MaintenanceService",
+              "serviceTypes": [
+                "AMC",
+                "PREVENTIVE",
+                "CORRECTIVE"
+              ],
+              "coveredResourceTypes": [
+                "EV_CHARGER"
+              ],
+              "supportedProtocols": [
+                "OCPP_1.6",
+                "OCPP_2.0.1"
+              ],
+              "sla": [
+                {
+                  "severity": "CRITICAL",
+                  "responseTime": "PT2H",
+                  "restoreTime": "PT24H"
+                },
+                {
+                  "severity": "MAJOR",
+                  "responseTime": "PT4H",
+                  "restoreTime": "PT48H"
+                },
+                {
+                  "severity": "MINOR",
+                  "responseTime": "PT24H",
+                  "restoreTime": "P5D"
+                }
+              ],
+              "coverageArea": [
+                {
+                  "geo": {
+                    "type": "Polygon",
+                    "coordinates": [
+                      [
+                        [
+                          73.7,
+                          18.4
+                        ],
+                        [
+                          74.05,
+                          18.4
+                        ],
+                        [
+                          74.05,
+                          18.7
+                        ],
+                        [
+                          73.7,
+                          18.7
+                        ],
+                        [
+                          73.7,
+                          18.4
+                        ]
+                      ]
+                    ]
+                  },
+                  "address": {
+                    "addressLocality": "Pune",
+                    "addressRegion": "Maharashtra",
+                    "addressCountry": "IN"
+                  }
+                }
+              ],
+              "faultDetection": {
+                "sources": [
+                  "HEARTBEAT_MISSED",
+                  "STATUS_NOTIFICATION",
+                  "NOTIFY_EVENT",
+                  "MANUAL"
+                ],
+                "heartbeatInterval": "PT5M",
+                "missedHeartbeatsForFault": 3
+              },
+              "preventiveVisitsPerYear": 4,
+              "sparesPolicy": "AT_COST",
+              "accreditations": [
+                {
+                  "issuedBy": "did:web:oem.example.com",
+                  "subjectId": "oem.example.com:ASP-MH-0117"
+                }
+              ]
+            }
+          },
+          {
+            "id": "gridcare-oncall-ev-ocpp",
+            "descriptor": {
+              "name": "On-call repair for OCPP EV chargers",
+              "shortDesc": "Pay per visit, no annual contract"
+            },
+            "resourceAttributes": {
+              "@context": "https://schema.nfh.global/MaintenanceService/v1.0/context.jsonld",
+              "@type": "MaintenanceService",
+              "serviceTypes": [
+                "CORRECTIVE"
+              ],
+              "coveredResourceTypes": [
+                "EV_CHARGER"
+              ],
+              "supportedProtocols": [
+                "OCPP_1.6",
+                "OCPP_2.0.1"
+              ],
+              "sla": [
+                {
+                  "severity": "CRITICAL",
+                  "responseTime": "PT8H",
+                  "restoreTime": "PT72H"
+                },
+                {
+                  "severity": "MAJOR",
+                  "responseTime": "PT24H",
+                  "restoreTime": "P5D"
+                },
+                {
+                  "severity": "MINOR",
+                  "responseTime": "P2D",
+                  "restoreTime": "P10D"
+                }
+              ],
+              "coverageArea": [
+                {
+                  "geo": {
+                    "type": "Polygon",
+                    "coordinates": [
+                      [
+                        [
+                          73.7,
+                          18.4
+                        ],
+                        [
+                          74.05,
+                          18.4
+                        ],
+                        [
+                          74.05,
+                          18.7
+                        ],
+                        [
+                          73.7,
+                          18.7
+                        ],
+                        [
+                          73.7,
+                          18.4
+                        ]
+                      ]
+                    ]
+                  },
+                  "address": {
+                    "addressLocality": "Pune",
+                    "addressRegion": "Maharashtra",
+                    "addressCountry": "IN"
+                  }
+                }
+              ],
+              "sparesPolicy": "AT_COST"
+            }
+          }
+        ],
+        "offers": [
+          {
+            "id": "offer-amc-ev-annual",
+            "descriptor": {
+              "name": "Comprehensive AMC, per charger per year"
+            },
+            "provider": {
+              "id": "gridcare-om",
+              "descriptor": {
+                "name": "GridCare O&M Services Pvt Ltd"
+              }
+            },
+            "resourceIds": [
+              "gridcare-amc-ev-ocpp"
+            ],
+            "considerations": [
+              {
+                "id": "price-offer-amc-ev-annual",
+                "considerationAttributes": {
+                  "@context": "https://schema.nfh.global/PriceSpecification/v2.1/context.jsonld",
+                  "@type": "PriceSpecification",
+                  "currency": "INR",
+                  "value": 18000.0,
+                  "applicableQuantity": {
+                    "unitText": "Charger-year",
+                    "unitCode": "EA",
+                    "unitQuantity": 1
+                  }
+                }
+              }
+            ],
+            "validity": {
+              "startDate": "2026-12-01T00:00:00Z",
+              "endDate": "2027-03-31T23:59:59Z"
+            }
+          },
+          {
+            "id": "offer-oncall-ev-visit",
+            "descriptor": {
+              "name": "On-call visit"
+            },
+            "provider": {
+              "id": "gridcare-om",
+              "descriptor": {
+                "name": "GridCare O&M Services Pvt Ltd"
+              }
+            },
+            "resourceIds": [
+              "gridcare-oncall-ev-ocpp"
+            ],
+            "considerations": [
+              {
+                "id": "price-offer-oncall-ev-visit",
+                "considerationAttributes": {
+                  "@context": "https://schema.nfh.global/PriceSpecification/v2.1/context.jsonld",
+                  "@type": "PriceSpecification",
+                  "currency": "INR",
+                  "value": 2500.0,
+                  "applicableQuantity": {
+                    "unitText": "Visit",
+                    "unitCode": "EA",
+                    "unitQuantity": 1
+                  }
+                }
+              }
+            ],
+            "validity": {
+              "startDate": "2026-12-01T00:00:00Z",
+              "endDate": "2027-03-31T23:59:59Z"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

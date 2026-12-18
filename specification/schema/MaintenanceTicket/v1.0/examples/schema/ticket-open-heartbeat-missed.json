@@ -1,0 +1,23 @@
+{
+  "ticketId": "OMT-2026-000183",
+  "resourceId": "IND*voltpath*pun-bnr-01*IN*VPC*BNR*02*CCS2*A*CCS2-A",
+  "resourceType": "EV_CHARGER",
+  "fault": {
+    "category": "OFFLINE",
+    "severity": "CRITICAL",
+    "source": "HEARTBEAT_MISSED",
+    "detectedAt": "2026-12-14T03:15:00Z",
+    "protocol": "OCPP_1.6",
+    "lastHeartbeatAt": "2026-12-14T03:00:00Z",
+    "description": "No heartbeat for three 5-minute intervals."
+  },
+  "status": "OPEN",
+  "raisedAt": "2026-12-14T03:15:20Z",
+  "slaDue": {
+    "respondBy": "2026-12-14T05:15:20Z",
+    "restoreBy": "2026-12-15T03:15:20Z"
+  },
+  "history": [
+    { "status": "OPEN", "at": "2026-12-14T03:15:20Z" }
+  ]
+}

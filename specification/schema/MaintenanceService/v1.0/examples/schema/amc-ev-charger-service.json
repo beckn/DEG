@@ -1,0 +1,35 @@
+{
+  "serviceTypes": ["AMC", "PREVENTIVE", "CORRECTIVE"],
+  "coveredResourceTypes": ["EV_CHARGER"],
+  "supportedProtocols": ["OCPP_1.6", "OCPP_2.0.1"],
+  "sla": [
+    { "severity": "CRITICAL", "responseTime": "PT2H", "restoreTime": "PT24H" },
+    { "severity": "MAJOR", "responseTime": "PT4H", "restoreTime": "PT48H" },
+    { "severity": "MINOR", "responseTime": "PT24H", "restoreTime": "P5D" }
+  ],
+  "coverageArea": [
+    {
+      "geo": {
+        "type": "Polygon",
+        "coordinates": [[
+          [73.70, 18.40], [74.05, 18.40], [74.05, 18.70], [73.70, 18.70], [73.70, 18.40]
+        ]]
+      },
+      "address": {
+        "addressLocality": "Pune",
+        "addressRegion": "Maharashtra",
+        "addressCountry": "IN"
+      }
+    }
+  ],
+  "faultDetection": {
+    "sources": ["HEARTBEAT_MISSED", "STATUS_NOTIFICATION", "NOTIFY_EVENT", "MANUAL"],
+    "heartbeatInterval": "PT5M",
+    "missedHeartbeatsForFault": 3
+  },
+  "preventiveVisitsPerYear": 4,
+  "sparesPolicy": "AT_COST",
+  "accreditations": [
+    { "issuedBy": "did:web:oem.example.com", "subjectId": "oem.example.com:ASP-MH-0117" }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "context": {
+    "version": "2.0.0",
+    "action": "confirm",
+    "networkId": "nfh.global/testnet-deg",
+    "bapId": "cpo.voltpath.example.com",
+    "bapUri": "https://cpo.voltpath.example.com/beckn/bap",
+    "bppId": "om.gridcare.example.com",
+    "bppUri": "https://om.gridcare.example.com/beckn/bpp",
+    "transactionId": "6f1c2a9e-3b7d-4e52-9a41-0c8d5e7f2b10",
+    "messageId": "4da17f53-806e-4c1b-af94-5e3d1a0b9c04",
+    "timestamp": "2026-12-01T05:45:00Z",
+    "ttl": "PT30S"
+  },
+  "message": {
+    "contract": {
+      "id": "c3e8b5a2-7d14-4f6b-8e29-5a1d0b9c4e73",
+      "status": {
+        "code": "DRAFT"
+      },
+      "participants": [
+        {
+          "id": "gridcare-om",
+          "descriptor": {
+            "name": "GridCare O&M Services Pvt Ltd"
+          }
+        },
+        {
+          "id": "voltpath-charging",
+          "descriptor": {
+            "name": "VoltPath Charging Pvt Ltd"
+          }
+        }
+      ],
+      "commitments": [
+        {
+          "id": "commitment-amc-001",
+          "status": {
+            "descriptor": {
+              "code": "DRAFT"
+            }
+          },
+          "resources": [
+            {
+              "id": "gridcare-amc-ev-ocpp",
+              "quantity": {
+                "unitText": "Charger-year",
+                "unitCode": "EA",
+                "unitQuantity": 10
+              },
+              "resourceAttributes": {
+                "@context": "https://schema.nfh.global/MaintenanceService/v1.0/context.jsonld",
+                "@type": "MaintenanceService",
+                "serviceTypes": [
+                  "AMC",
+                  "PREVENTIVE",
+                  "CORRECTIVE"
+                ],
+                "coveredResourceTypes": [
+                  "EV_CHARGER"
+                ],
+                "coveredResourceIds": [
+                  "IND*voltpath*pun-bnr-01*IN*VPC*BNR*01*CCS2*A*CCS2-A",
+                  "IND*voltpath*pun-bnr-01*IN*VPC*BNR*02*CCS2*A*CCS2-A",
+                  "IND*voltpath*pun-bnr-01*IN*VPC*BNR*03*CCS2*A*CCS2-A",
+                  "IND*voltpath*pun-bnr-01*IN*VPC*BNR*04*CCS2*A*CCS2-A",
+                  "IND*voltpath*pun-bnr-01*IN*VPC*BNR*05*CCS2*A*CCS2-A",
+                  "IND*voltpath*pun-bnr-01*IN*VPC*BNR*06*CCS2*A*CCS2-A",
+                  "IND*voltpath*pun-bnr-01*IN*VPC*BNR*07*CCS2*A*CCS2-A",
+                  "IND*voltpath*pun-bnr-01*IN*VPC*BNR*08*CCS2*A*CCS2-A",
+                  "IND*voltpath*pun-bnr-01*IN*VPC*BNR*09*CCS2*A*CCS2-A",
+                  "IND*voltpath*pun-bnr-01*IN*VPC*BNR*10*CCS2*A*CCS2-A"
+                ],
+                "supportedProtocols": [
+                  "OCPP_1.6",
+                  "OCPP_2.0.1"
+                ],
+                "sla": [
+                  {
+                    "severity": "CRITICAL",
+                    "responseTime": "PT2H",
+                    "restoreTime": "PT24H"
+                  },
+                  {
+                    "severity": "MAJOR",
+                    "responseTime": "PT4H",
+                    "restoreTime": "PT48H"
+                  },
+                  {
+                    "severity": "MINOR",
+                    "responseTime": "PT24H",
+                    "restoreTime": "P5D"
+                  }
+                ],
+                "coverageArea": [
+                  {
+                    "geo": {
+                      "type": "Polygon",
+                      "coordinates": [
+                        [
+                          [
+                            73.7,
+                            18.4
+                          ],
+                          [
+                            74.05,
+                            18.4
+                          ],
+                          [
+                            74.05,
+                            18.7
+                          ],
+                          [
+                            73.7,
+                            18.7
+                          ],
+                          [
+                            73.7,
+                            18.4
+                          ]
+                        ]
+                      ]
+                    },
+                    "address": {
+                      "addressLocality": "Pune",
+                      "addressRegion": "Maharashtra",
+                      "addressCountry": "IN"
+                    }
+                  }
+                ],
+                "faultDetection": {
+                  "sources": [
+                    "HEARTBEAT_MISSED",
+                    "STATUS_NOTIFICATION",
+                    "NOTIFY_EVENT",
+                    "MANUAL"
+                  ],
+                  "heartbeatInterval": "PT5M",
+                  "missedHeartbeatsForFault": 3
+                },
+                "preventiveVisitsPerYear": 4,
+                "sparesPolicy": "AT_COST",
+                "accreditations": [
+                  {
+                    "issuedBy": "did:web:oem.example.com",
+                    "subjectId": "oem.example.com:ASP-MH-0117"
+                  }
+                ]
+              }
+            }
+          ],
+          "offer": {
+            "id": "offer-amc-ev-annual",
+            "descriptor": {
+              "name": "Comprehensive AMC, per charger per year"
+            },
+            "provider": {
+              "id": "gridcare-om",
+              "descriptor": {
+                "name": "GridCare O&M Services Pvt Ltd"
+              }
+            },
+            "resourceIds": [
+              "gridcare-amc-ev-ocpp"
+            ],
+            "considerations": [
+              {
+                "id": "price-offer-amc-ev-annual",
+                "considerationAttributes": {
+                  "@context": "https://schema.nfh.global/PriceSpecification/v2.1/context.jsonld",
+                  "@type": "PriceSpecification",
+                  "currency": "INR",
+                  "value": 18000.0,
+                  "applicableQuantity": {
+                    "unitText": "Charger-year",
+                    "unitCode": "EA",
+                    "unitQuantity": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "consideration": [
+        {
+          "id": "consideration-amc-001",
+          "status": {
+            "code": "QUOTED"
+          },
+          "considerationAttributes": {
+            "@context": "https://schema.nfh.global/PriceSpecification/v2.1/context.jsonld",
+            "@type": "PriceSpecification",
+            "currency": "INR",
+            "value": 212400.0,
+            "components": [
+              {
+                "type": "UNIT",
+                "value": 180000.0,
+                "currency": "INR",
+                "description": "Comprehensive AMC, 10 chargers x 18,000 INR, 1 Jan 2027 to 31 Dec 2027"
+              },
+              {
+                "type": "TAX",
+                "value": 32400.0,
+                "currency": "INR",
+                "description": "GST at 18%"
+              }
+            ]
+          }
+        }
+      ],
+      "settlements": [
+        {
+          "id": "settlement-amc-001",
+          "considerationId": "consideration-amc-001",
+          "status": "DRAFT",
+          "settlementAttributes": {
+            "@context": "https://schema.nfh.global/Payment/v2.0/context.jsonld",
+            "@type": "Payment",
+            "beckn:paymentStatus": "PENDING",
+            "beckn:amount": {
+              "currency": "INR",
+              "value": 212400.0
+            },
+            "beckn:paymentURL": "https://om.gridcare.example.com/invoices/GC-INV-2026-0412",
+            "beckn:acceptedPaymentMethod": [
+              "BANK_TRANSFER",
+              "UPI"
+            ],
+            "beckn:beneficiary": "BPP"
+          }
+        }
+      ]
+    }
+  }
+}

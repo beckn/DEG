@@ -1,0 +1,111 @@
+{
+  "ticketId": "OMT-2026-000184",
+  "externalTicketRef": {
+    "system": "Zoho Desk",
+    "id": "48213",
+    "url": "https://desk.gridcare-om.example.com/tickets/48213"
+  },
+  "resourceId": "IND*voltpath*pun-bnr-01*IN*VPC*BNR*01*CCS2*A*CCS2-A",
+  "resourceType": "EV_CHARGER",
+  "fault": {
+    "category": "GROUND_FAULT",
+    "severity": "CRITICAL",
+    "source": "STATUS_NOTIFICATION",
+    "detectedAt": "2026-12-14T09:42:10Z",
+    "protocol": "OCPP_1.6",
+    "rawCode": "GroundFailure",
+    "vendorErrorCode": "E-0412",
+    "connectorId": 1
+  },
+  "status": "CLOSED",
+  "slaDue": {
+    "respondBy": "2026-12-14T11:42:30Z",
+    "restoreBy": "2026-12-15T09:42:30Z"
+  },
+  "raisedAt": "2026-12-14T09:42:30Z",
+  "acknowledgedAt": "2026-12-14T09:50:00Z",
+  "resolvedAt": "2026-12-14T16:05:00Z",
+  "closedAt": "2026-12-14T17:30:00Z",
+  "resolution": {
+    "action": "PART_REPLACED",
+    "rootCause": "Moisture in the connector housing tripped the RCD.",
+    "partsReplaced": [
+      "CCS2 connector seal kit"
+    ],
+    "notes": "Insulation test passed after replacement. Test session of 5 kWh completed."
+  },
+  "history": [
+    {
+      "status": "OPEN",
+      "at": "2026-12-14T09:42:30Z"
+    },
+    {
+      "status": "ACKNOWLEDGED",
+      "at": "2026-12-14T09:50:00Z"
+    },
+    {
+      "status": "IN_PROGRESS",
+      "at": "2026-12-14T12:10:00Z",
+      "note": "Technician on site."
+    },
+    {
+      "status": "RESOLVED",
+      "at": "2026-12-14T16:05:00Z"
+    },
+    {
+      "status": "CLOSED",
+      "at": "2026-12-14T17:30:00Z",
+      "note": "Confirmed by CPO."
+    }
+  ],
+  "telemetry": {
+    "intervalPeriod": {
+      "start": "2026-12-14T09:30:00Z",
+      "duration": "PT5M"
+    },
+    "payloadDescriptors": [
+      {
+        "objectType": "REPORT_PAYLOAD_DESCRIPTOR",
+        "payloadType": "CONNECTOR_TEMPERATURE",
+        "readingType": "DIRECT_READ",
+        "units": "DEGREES"
+      }
+    ],
+    "intervals": [
+      {
+        "id": 0,
+        "payloads": [
+          {
+            "type": "CONNECTOR_TEMPERATURE",
+            "values": [
+              41.5
+            ]
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "payloads": [
+          {
+            "type": "CONNECTOR_TEMPERATURE",
+            "values": [
+              43.0
+            ]
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "payloads": [
+          {
+            "type": "CONNECTOR_TEMPERATURE",
+            "values": [
+              42.2
+            ]
+          }
+        ]
+      }
+    ],
+    "resourceName": "IND*voltpath*pun-bnr-01*IN*VPC*BNR*01*CCS2*A*CCS2-A"
+  }
+}
